@@ -1,0 +1,16 @@
+# Core versions used in the Python 3.12 reproduction environment.
+# Install PyTorch 2.7.1+cu118 and ManiSkill 3.0.1 as described in REPRODUCE.md.
+contourpy==1.3.3
+gymnasium==1.4.0
+h5py==3.16.0
+imageio==2.38.2
+imageio-ffmpeg==0.8.2
+mplib==0.1.1
+numpy==1.26.4
+opencv-python==4.11.0.86
+sapien==3.0.3
+scipy==1.17.1
+svgpathtools==1.8.0
+toppra==0.6.11
+trimesh==5.2.2
+tyro==1.0.17

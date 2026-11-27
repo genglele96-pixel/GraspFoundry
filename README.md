@@ -1,0 +1,62 @@
+# ManiSkill 仿真合集
+
+使用 ManiSkill 3.0.1 在 WSL2 上复现的机器人仿真合集。**19 个任务，23 条通过成功判定的轨迹**，包含 17 组官方运动规划解法和 6 组官方示范动作回放。仿真在 CPU 上运行，视频使用 Mesa 软件渲染。
+
+[![Panda 叠放三个方块形成金字塔](preview/stack-pyramid.gif)](planned/panda/StackPyramid-v1/demo.mp4)
+
+点击预览查看 `StackPyramid-v1` 的完整录像。
+
+[复现步骤](REPRODUCE.md) · [完整结果表](results.csv) · [官方回放来源](replay_sources.csv) · [许可与署名](ATTRIBUTION.md)
+
+## 录像与轨迹
+
+每条轨迹包含 MP4、HDF5 和 JSON。表中步数为首次触发任务成功条件的步数。12 条在默认回合时限内成功，11 条在官方解法继续执行后成功。结果表保留完整轨迹长度。
+
+### Panda 系列规划
+
+| 任务 | 首次成功步 / 默认上限 | 视频 | 轨迹 | 元数据 |
+| --- | ---: | --- | --- | --- |
+| `DrawSVG-v1` | 298 / 500 | [MP4](planned/panda/DrawSVG-v1/demo.mp4) | [HDF5](planned/panda/DrawSVG-v1/trajectory.h5) | [JSON](planned/panda/DrawSVG-v1/trajectory.json) |
+| `DrawTriangle-v1` | 233 / 300 | [MP4](planned/panda/DrawTriangle-v1/demo.mp4) | [HDF5](planned/panda/DrawTriangle-v1/trajectory.h5) | [JSON](planned/panda/DrawTriangle-v1/trajectory.json) |
+| `LiftPegUpright-v1` | 169 / 50 | [MP4](planned/panda/LiftPegUpright-v1/demo.mp4) | [HDF5](planned/panda/LiftPegUpright-v1/trajectory.h5) | [JSON](planned/panda/LiftPegUpright-v1/trajectory.json) |
+| `PegInsertionSide-v1` | 166 / 100 | [MP4](planned/panda/PegInsertionSide-v1/demo.mp4) | [HDF5](planned/panda/PegInsertionSide-v1/trajectory.h5) | [JSON](planned/panda/PegInsertionSide-v1/trajectory.json) |
+| `PickCube-v1` | 46 / 50 | [MP4](planned/panda/PickCube-v1/demo.mp4) | [HDF5](planned/panda/PickCube-v1/trajectory.h5) | [JSON](planned/panda/PickCube-v1/trajectory.json) |
+| `PlaceSphere-v1` | 115 / 50 | [MP4](planned/panda/PlaceSphere-v1/demo.mp4) | [HDF5](planned/panda/PlaceSphere-v1/trajectory.h5) | [JSON](planned/panda/PlaceSphere-v1/trajectory.json) |
+| `PlugCharger-v1` | 152 / 200 | [MP4](planned/panda/PlugCharger-v1/demo.mp4) | [HDF5](planned/panda/PlugCharger-v1/trajectory.h5) | [JSON](planned/panda/PlugCharger-v1/trajectory.json) |
+| `PullCube-v1` | 55 / 50 | [MP4](planned/panda/PullCube-v1/demo.mp4) | [HDF5](planned/panda/PullCube-v1/trajectory.h5) | [JSON](planned/panda/PullCube-v1/trajectory.json) |
+| `PullCubeTool-v1` | 210 / 100 | [MP4](planned/panda/PullCubeTool-v1/demo.mp4) | [HDF5](planned/panda/PullCubeTool-v1/trajectory.h5) | [JSON](planned/panda/PullCubeTool-v1/trajectory.json) |
+| `PushCube-v1` | 63 / 50 | [MP4](planned/panda/PushCube-v1/demo.mp4) | [HDF5](planned/panda/PushCube-v1/trajectory.h5) | [JSON](planned/panda/PushCube-v1/trajectory.json) |
+| `StackCube-v1` | 102 / 50 | [MP4](planned/panda/StackCube-v1/demo.mp4) | [HDF5](planned/panda/StackCube-v1/trajectory.h5) | [JSON](planned/panda/StackCube-v1/trajectory.json) |
+| `StackPyramid-v1` | 171 / 250 | [MP4](planned/panda/StackPyramid-v1/demo.mp4) | [HDF5](planned/panda/StackPyramid-v1/trajectory.h5) | [JSON](planned/panda/StackPyramid-v1/trajectory.json) |
+
+### xArm6 规划
+
+| 任务 | 首次成功步 / 默认上限 | 视频 | 轨迹 | 元数据 |
+| --- | ---: | --- | --- | --- |
+| `PickCube-v1` | 76 / 50 | [MP4](planned/xarm6/PickCube-v1/demo.mp4) | [HDF5](planned/xarm6/PickCube-v1/trajectory.h5) | [JSON](planned/xarm6/PickCube-v1/trajectory.json) |
+| `PlugCharger-v1` | 159 / 200 | [MP4](planned/xarm6/PlugCharger-v1/demo.mp4) | [HDF5](planned/xarm6/PlugCharger-v1/trajectory.h5) | [JSON](planned/xarm6/PlugCharger-v1/trajectory.json) |
+| `PushCube-v1` | 189 / 50 | [MP4](planned/xarm6/PushCube-v1/demo.mp4) | [HDF5](planned/xarm6/PushCube-v1/trajectory.h5) | [JSON](planned/xarm6/PushCube-v1/trajectory.json) |
+| `StackCube-v1` | 221 / 50 | [MP4](planned/xarm6/StackCube-v1/demo.mp4) | [HDF5](planned/xarm6/StackCube-v1/trajectory.h5) | [JSON](planned/xarm6/StackCube-v1/trajectory.json) |
+
+### SO100 规划
+
+| 任务 | 首次成功步 / 默认上限 | 视频 | 轨迹 | 元数据 |
+| --- | ---: | --- | --- | --- |
+| `PickCubeSO100-v1` | 83 / 50 | [MP4](planned/so100/PickCubeSO100-v1/demo.mp4) | [HDF5](planned/so100/PickCubeSO100-v1/trajectory.h5) | [JSON](planned/so100/PickCubeSO100-v1/trajectory.json) |
+
+### 官方示范动作回放
+
+| 任务 | 首次成功步 / 默认上限 | 视频 | 轨迹 | 元数据 |
+| --- | ---: | --- | --- | --- |
+| `AnymalC-Reach-v1` | 53 / 200 | [MP4](replay/AnymalC-Reach-v1/episode.mp4) | [HDF5](replay/AnymalC-Reach-v1/trajectory.h5) | [JSON](replay/AnymalC-Reach-v1/trajectory.json) |
+| `PokeCube-v1` | 9 / 50 | [MP4](replay/PokeCube-v1/episode.mp4) | [HDF5](replay/PokeCube-v1/trajectory.h5) | [JSON](replay/PokeCube-v1/trajectory.json) |
+| `PushT-v1` | 25 / 100 | [MP4](replay/PushT-v1/episode.mp4) | [HDF5](replay/PushT-v1/trajectory.h5) | [JSON](replay/PushT-v1/trajectory.json) |
+| `RollBall-v1` | 35 / 80 | [MP4](replay/RollBall-v1/episode.mp4) | [HDF5](replay/RollBall-v1/trajectory.h5) | [JSON](replay/RollBall-v1/trajectory.json) |
+| `TwoRobotPickCube-v1` | 31 / 100 | [MP4](replay/TwoRobotPickCube-v1/episode.mp4) | [HDF5](replay/TwoRobotPickCube-v1/trajectory.h5) | [JSON](replay/TwoRobotPickCube-v1/trajectory.json) |
+| `TwoRobotStackCube-v1` | 17 / 100 | [MP4](replay/TwoRobotStackCube-v1/episode.mp4) | [HDF5](replay/TwoRobotStackCube-v1/trajectory.h5) | [JSON](replay/TwoRobotStackCube-v1/trajectory.json) |
+
+xArm6 的 `PlugCharger-v1` 视频按成功求解时保存的仿真状态逐帧渲染。该轨迹的动作也从记录的初始状态重新执行，逐步核对了成功标记。
+
+## 许可
+
+复现代码、补丁和数值轨迹按 Apache-2.0 发布。视频和动图包含 ManiSkill 资产，按 CC BY-NC 4.0 的非商业条款分享。上游来源、署名及资产许可见 [ATTRIBUTION.md](ATTRIBUTION.md)。

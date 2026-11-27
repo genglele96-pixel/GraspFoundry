@@ -1,0 +1,50 @@
+{
+  "env_info": {
+    "env_id": "RollBall-v1",
+    "env_kwargs": {
+      "num_envs": 1,
+      "reconfiguration_freq": 1,
+      "human_render_camera_configs": {
+        "shader_pack": "minimal",
+        "width": 512,
+        "height": 384
+      },
+      "obs_mode": "state",
+      "render_mode": "rgb_array",
+      "sim_backend": "cpu",
+      "control_mode": "pd_joint_delta_pos",
+      "render_backend": "cpu",
+      "reward_mode": "sparse"
+    },
+    "max_episode_steps": 80
+  },
+  "commit_info": {
+    "commit_id": "a4a4f9272ad64b1564035874b605ceb687b63ed8",
+    "branch": null
+  },
+  "episodes": [
+    {
+      "episode_id": 0,
+      "episode_seed": 677222943,
+      "control_mode": "pd_joint_delta_pos",
+      "elapsed_steps": 35,
+      "reset_kwargs": {
+        "options": null,
+        "seed": 677222943
+      },
+      "success": true
+    }
+  ],
+  "source_type": "replay",
+  "source_desc": "Official ManiSkill RollBall-v1 demonstration trajectory.none.pd_joint_delta_pos.physx_cuda.h5, episode 743. Replayed using actions.",
+  "replay": {
+    "method": "actions",
+    "source_task": "RollBall-v1",
+    "source_filename": "trajectory.none.pd_joint_delta_pos.physx_cuda.h5",
+    "source_episode": 743,
+    "source_sim_backend": "physx_cuda",
+    "replay_sim_backend": "physx_cpu",
+    "replay_render_backend": "sapien_cpu",
+    "success": true
+  }
+}

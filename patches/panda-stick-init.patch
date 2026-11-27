@@ -1,0 +1,24 @@
+Subject: Fix Panda Stick planner initialization
+
+Based on ManiSkill v3.0.1 (Apache-2.0). The modified constructor forwards
+only the options accepted by its base class. The public signature is retained.
+
+diff --git a/mani_skill/examples/motionplanning/panda/motionplanner_stick.py b/mani_skill/examples/motionplanning/panda/motionplanner_stick.py
+index 14afbe2..370665c 100644
+--- a/mani_skill/examples/motionplanning/panda/motionplanner_stick.py
++++ b/mani_skill/examples/motionplanning/panda/motionplanner_stick.py
+@@ -20,4 +20,12 @@ class PandaStickMotionPlanningSolver(BaseMotionPlanningSolver):
+         joint_vel_limits=0.9,
+         joint_acc_limits=0.9,
+     ):
+-        super().__init__(env, debug, vis, base_pose, visualize_target_grasp_pose, print_env_info, joint_vel_limits, joint_acc_limits)
+\ No newline at end of file
++        super().__init__(
++            env,
++            debug=debug,
++            vis=vis,
++            base_pose=base_pose,
++            print_env_info=print_env_info,
++            joint_vel_limits=joint_vel_limits,
++            joint_acc_limits=joint_acc_limits,
++        )
