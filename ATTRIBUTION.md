@@ -2,13 +2,15 @@
 
 ## 许可范围
 
-复现脚本、补丁、结果索引和 HDF5/JSON 轨迹数据采用 Apache License 2.0。六项由官方演示派生的轨迹及元数据沿用上游数据集的 Apache-2.0 许可。ManiSkill 上游代码及其第三方代码保留原有声明。 [Apache 2.0 正文](LICENSE) · [ManiSkill 第三方声明](licenses/ManiSkill-THIRD-PARTY.txt)
+复现与实验代码、补丁、数值轨迹、评测日志和统计图采用 Apache License 2.0。六项由官方演示派生的轨迹及元数据沿用上游数据集的 Apache-2.0 许可。ManiSkill 上游代码及其第三方代码保留原有声明。[Apache 2.0 正文](LICENSE) · [ManiSkill 第三方声明](licenses/ManiSkill-THIRD-PARTY.txt)
 
-MP4 录像和从录像生成的 GIF 展示了 ManiSkill 仿真资产。本合集按 CC BY-NC 4.0 提供这些媒体，仅限非商业使用。引用或改编时请注明 ManiSkill 贡献者、本合集及适用的资产来源，附上许可链接并标明修改。画面中的第三方资产仍遵循各自的许可。 [ManiSkill 资产许可](https://github.com/mani-skill/ManiSkill/blob/a4a4f9272ad64b1564035874b605ceb687b63ed8/README.md#license) · [CC BY-NC 4.0 正文](licenses/CC-BY-NC-4.0.txt)
+本合集按 CC BY-NC 4.0 分享 MP4 和 GIF。官方任务复现与插装恢复的录像含 ManiSkill 仿真资产。三项精细操作的对照录像使用本合集实现的程序化夹具。引用或改编媒体时请注明本合集及适用的资产来源，附上许可链接并标明修改。[ManiSkill 资产许可](https://github.com/mani-skill/ManiSkill/blob/a4a4f9272ad64b1564035874b605ceb687b63ed8/README.md#license) · [CC BY-NC 4.0 正文](licenses/CC-BY-NC-4.0.txt)
 
 ## ManiSkill 与官方演示
 
 仿真环境和运动规划示例来自 ManiSkill 贡献者。使用的版本为 `v3.0.1`，提交为 `a4a4f9272ad64b1564035874b605ceb687b63ed8`。绘图任务使用了本合集修改的 PandaStick 规划器初始化调用，以匹配 ManiSkill 3.0.1 的基类参数。 [ManiSkill 固定提交](https://github.com/mani-skill/ManiSkill/tree/a4a4f9272ad64b1564035874b605ceb687b63ed8) · [复现补丁](patches/)
+
+插装恢复实验的抓取和预插入过程改编自该提交的 Panda 插装规划示例。本合集在此基础上实现估计误差注入、配对重放和接触反馈控制。[上游插装示例](https://github.com/mani-skill/ManiSkill/blob/a4a4f9272ad64b1564035874b605ceb687b63ed8/mani_skill/examples/motionplanning/panda/solutions/peg_insertion_side.py) · [插装实验](experiments/peg_recovery/README.md)
 
 引用论文可使用 Stone Tao 等人发表于 2025 年 Robotics: Science and Systems 的 *ManiSkill3: GPU Parallelized Robotics Simulation and Rendering for Generalizable Embodied AI*。 [论文](https://arxiv.org/abs/2410.00425) · [上游引用信息](https://github.com/mani-skill/ManiSkill/blob/a4a4f9272ad64b1564035874b605ceb687b63ed8/CITATION.cff)
 

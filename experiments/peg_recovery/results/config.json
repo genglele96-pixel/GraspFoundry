@@ -1,0 +1,45 @@
+{
+  "task": "PegInsertionSide-v1",
+  "simulation_backend": "physx_cpu",
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "offsets_mm": [
+    0.0,
+    3.0,
+    6.0,
+    9.0
+  ],
+  "budget_insert_steps": 180,
+  "force_threshold_n": 3.0,
+  "methods": [
+    "direct",
+    "fixed_search",
+    "contact_recovery"
+  ],
+  "versions": {
+    "mani_skill": "3.0.1",
+    "sapien": "3.0.3",
+    "mplib": "0.1.1",
+    "numpy": "1.26.4"
+  }
+}

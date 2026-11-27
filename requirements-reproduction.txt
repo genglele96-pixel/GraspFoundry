@@ -5,6 +5,7 @@ gymnasium==1.4.0
 h5py==3.16.0
 imageio==2.38.2
 imageio-ffmpeg==0.8.2
+matplotlib==3.11.2
 mplib==0.1.1
 numpy==1.26.4
 opencv-python==4.11.0.86

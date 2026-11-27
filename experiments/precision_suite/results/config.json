@@ -1,0 +1,65 @@
+{
+  "physics": "SAPIEN PhysX CPU",
+  "sapien": "3.0.3",
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+  ],
+  "tasks": {
+    "slot_seating": {
+      "title": "Keyed slot seating",
+      "offset_label": "Lateral slot estimate error",
+      "offset_unit": "mm",
+      "offsets": [
+        0.0,
+        2.0,
+        4.0,
+        6.0
+      ],
+      "budget": 290,
+      "control_hz": 40
+    },
+    "slider_latch": {
+      "title": "Slider latch",
+      "offset_label": "Lateral position error",
+      "offset_unit": "mm",
+      "offsets": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "budget": 260,
+      "control_hz": 40
+    },
+    "rotary_latch": {
+      "title": "Rotary latch",
+      "offset_label": "Radial pivot estimate error",
+      "offset_unit": "mm",
+      "offsets": [
+        0.0,
+        6.0,
+        10.0,
+        14.0
+      ],
+      "budget": 220,
+      "control_hz": 40
+    }
+  },
+  "methods": [
+    "baseline",
+    "feedback"
+  ],
+  "recorded": false
+}
