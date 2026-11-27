@@ -4,9 +4,11 @@ Robot simulation experiments in manipulation, locomotion, and drawing.
 
 这里收录我在本地运行、录制和整理的机器人仿真实验。当前系列基于 ManiSkill 3.0.1，在 WSL2 上完成了 **19 个任务、23 条通过成功判定的轨迹**，包括 17 组官方运动规划解法和 6 组官方示范动作回放。仿真在 CPU 上运行，视频使用 Mesa 软件渲染。
 
-[![Panda 叠放三个方块形成金字塔](preview/stack-pyramid.gif)](planned/panda/StackPyramid-v1/demo.mp4)
+## 示例任务
 
-点击预览查看 `StackPyramid-v1` 的完整录像。
+[![20 段机器人仿真组成的 4 行 × 5 列动态拼接](preview/simulation-montage.gif)](preview/simulation-montage.mp4)
+
+20 段仿真覆盖 19 个任务，其中插充电器任务展示了 Panda 和 xArm6 两种机器人。各片段统一了播放时长。点击动图查看高清 MP4，各任务的原速录像见下方列表。
 
 [复现步骤](REPRODUCE.md) · [完整结果表](results.csv) · [官方回放来源](replay_sources.csv) · [许可与署名](ATTRIBUTION.md)
 
