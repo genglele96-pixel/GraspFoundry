@@ -1,4 +1,6 @@
-# 我的机器人仿真实验
+# Kinematic Atlas
+
+Robot simulation experiments in manipulation, locomotion, and drawing.
 
 这里收录我在本地运行、录制和整理的机器人仿真实验。当前系列基于 ManiSkill 3.0.1，在 WSL2 上完成了 **19 个任务、23 条通过成功判定的轨迹**，包括 17 组官方运动规划解法和 6 组官方示范动作回放。仿真在 CPU 上运行，视频使用 Mesa 软件渲染。
 
