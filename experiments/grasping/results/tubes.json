@@ -1,0 +1,62 @@
+{
+  "benchmark": "OpenMOSS/VLABench",
+  "upstream_commit": "cf588fe60c0c7282174fe979f5913170cfe69017",
+  "records": [
+    {
+      "task": "select_chemistry_tube",
+      "seed": 42,
+      "instruction": "Take out the CuCl2 solution",
+      "controller": "built_in_expert",
+      "success": true,
+      "control_steps": 84,
+      "initial_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "NotContainCondition",
+            "met": false
+          }
+        ],
+        "met": false
+      },
+      "final_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "NotContainCondition",
+            "met": true
+          }
+        ],
+        "met": true
+      }
+    },
+    {
+      "task": "select_chemistry_tube_spatial",
+      "seed": 43,
+      "instruction": "Take out the solution on the 2th row and 4th column",
+      "controller": "built_in_expert",
+      "success": true,
+      "control_steps": 68,
+      "initial_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "NotContainCondition",
+            "met": false
+          }
+        ],
+        "met": false
+      },
+      "final_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "NotContainCondition",
+            "met": true
+          }
+        ],
+        "met": true
+      }
+    }
+  ]
+}

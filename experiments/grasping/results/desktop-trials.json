@@ -1,0 +1,132 @@
+[
+  {
+    "task": "card_extract",
+    "seed": 20,
+    "success": true,
+    "steps": 94,
+    "peak_lift_mm": 128.64,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.08225,
+      -0.07016,
+      0.17563
+    ]
+  },
+  {
+    "task": "card_extract",
+    "seed": 21,
+    "success": true,
+    "steps": 94,
+    "peak_lift_mm": 128.64,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.08242,
+      -0.06979,
+      0.17563
+    ]
+  },
+  {
+    "task": "card_extract",
+    "seed": 22,
+    "success": true,
+    "steps": 95,
+    "peak_lift_mm": 128.64,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.0899,
+      -0.0698,
+      0.17563
+    ]
+  },
+  {
+    "task": "card_extract",
+    "seed": 23,
+    "success": true,
+    "steps": 95,
+    "peak_lift_mm": 128.64,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.08998,
+      -0.07017,
+      0.17563
+    ]
+  },
+  {
+    "task": "card_extract",
+    "seed": 24,
+    "success": true,
+    "steps": 94,
+    "peak_lift_mm": 128.64,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.08329,
+      -0.06979,
+      0.17563
+    ]
+  },
+  {
+    "task": "module_to_tray",
+    "seed": 20,
+    "success": true,
+    "steps": 190,
+    "peak_lift_mm": 127.22,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.02512,
+      0.13596,
+      0.017
+    ]
+  },
+  {
+    "task": "module_to_tray",
+    "seed": 21,
+    "success": true,
+    "steps": 190,
+    "peak_lift_mm": 127.22,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.02512,
+      0.13596,
+      0.017
+    ]
+  },
+  {
+    "task": "module_to_tray",
+    "seed": 22,
+    "success": true,
+    "steps": 191,
+    "peak_lift_mm": 127.23,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.02513,
+      0.13596,
+      0.017
+    ]
+  },
+  {
+    "task": "module_to_tray",
+    "seed": 23,
+    "success": true,
+    "steps": 192,
+    "peak_lift_mm": 127.24,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.02513,
+      0.13394,
+      0.017
+    ]
+  },
+  {
+    "task": "module_to_tray",
+    "seed": 24,
+    "success": true,
+    "steps": 190,
+    "peak_lift_mm": 127.22,
+    "distractor_drift_mm": 1.0,
+    "target_final_xyz_m": [
+      -0.02513,
+      0.13394,
+      0.017
+    ]
+  }
+]

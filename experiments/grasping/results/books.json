@@ -1,0 +1,56 @@
+{
+  "benchmark": "OpenMOSS/VLABench",
+  "upstream_commit": "cf588fe60c0c7282174fe979f5913170cfe69017",
+  "local_modifications": true,
+  "records": [
+    {
+      "task": "select_book",
+      "seed": 43,
+      "instruction": "Please take the book biopolymer_composites_in_electronics",
+      "success": true,
+      "stage_results": [
+        true,
+        false
+      ],
+      "benchmark_condition_definition": [
+        "Target book is outside its initial shelf."
+      ]
+    },
+    {
+      "task": "select_book_spatial",
+      "seed": 1042,
+      "instruction": "Please take the second book on the top layer",
+      "success": true,
+      "stage_results": [
+        true,
+        false
+      ],
+      "benchmark_condition_definition": [
+        "Target book is outside its initial shelf."
+      ]
+    },
+    {
+      "task": "book_rearrange",
+      "seed": 5043,
+      "instruction": "Rearrange the books in the bookshelf.",
+      "success": true,
+      "stage_results": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "benchmark_condition_definition": [
+        "All target books are inside the shelf.",
+        "Target books are in increasing x-coordinate order."
+      ]
+    }
+  ]
+}
