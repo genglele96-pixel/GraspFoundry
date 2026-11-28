@@ -36,7 +36,7 @@
 | 任务 | 基准与任务编号 | 回合 | 来源 |
 | --- | --- | --- | --- |
 | 抓取目标方块 | ManiSkill 3 · `PickCube-v1` | panda · 种子 2 规划，首次成功 46 步，默认上限 50 | [本地录像](../../planned/panda/PickCube-v1/demo.mp4) |
-| 蓝卡拔取 | Kinematic Atlas · `card_extract` | 种子 20 · 位置控制 | [桌面抓取记录](results/desktop-trials.json) |
+| 蓝卡拔取 | GraspFoundry · `card_extract` | 种子 20 · 位置控制 | [桌面抓取记录](results/desktop-trials.json) |
 | 按书名取书 | VLABench · `select_book` | 本地专家回合 · 种子 43 | [图书运行记录](results/books.json) |
 | 按类别取书 | VLABench · `select_specific_type_book` | 本地专家回合 · 种子 2042 | [图书任务定义](https://github.com/OpenMOSS/VLABench/blob/cf588fe60c0c7282174fe979f5913170cfe69017/VLABench/tasks/hierarchical_tasks/primitive/select_book_series.py) |
 | 按标签取管 | VLABench · `select_chemistry_tube` | 本地专家回合 · 种子 42 | [运行记录](results/tubes.json) |
@@ -55,7 +55,7 @@
 | 从指定托盘取橙子 | VLABench · `select_fruit_spatial` | 本地专家回合 · 种子 43 | [运行记录](results/fruit.json) |
 | 台球送至指定中袋 | VLABench · `select_billiards_spatial` | 本地专家回合 · 种子 43 | [运行记录](results/billiards.json) |
 | 圆球放到支座 | ManiSkill 3 · `PlaceSphere-v1` | panda · 种子 6 规划，首次成功 115 步，默认上限 50 | [本地录像](../../planned/panda/PlaceSphere-v1/demo.mp4) |
-| 模块放回定位托盘 | Kinematic Atlas · `module_to_tray` | 种子 20 · 位置控制 | [桌面抓取记录](results/desktop-trials.json) |
+| 模块放回定位托盘 | GraspFoundry · `module_to_tray` | 种子 20 · 位置控制 | [桌面抓取记录](results/desktop-trials.json) |
 | 取两个参照物之间的碗 | LIBERO · `libero_spatial_0` | 官方示范 demo_0 · 工作区相机 | [HDF5](https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/blob/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_spatial/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate_demo.hdf5) |
 | 将碗放到柜顶 | LIBERO · `libero_goal_4` | 官方示范 demo_0 · 工作区相机 | [HDF5](https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/blob/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_goal/put_the_bowl_on_top_of_the_cabinet_demo.hdf5) |
 

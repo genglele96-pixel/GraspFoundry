@@ -1,4 +1,4 @@
-# Kinematic Atlas
+# GraspFoundry
 
 Robot manipulation scenes and simulation demonstrations.
 
