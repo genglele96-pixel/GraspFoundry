@@ -21,7 +21,7 @@ python -m experiments.grasping.desktop --seeds 20 --record \
   --output-dir runs/desktop-grasps-video
 ```
 
-## VLABench 图书与试管复现
+## VLABench 抓取任务复现
 
 录像使用 VLABench 的 Franka Panda、MuJoCo 场景和专家技能序列。任务结果取自回合的最终成功条件。图书录像来自带本地兼容性和专家技能修正的 VLABench 工作副本。源码版本和任务编号可用于定位原基准。[VLABench 固定提交](https://github.com/OpenMOSS/VLABench/tree/cf588fe60c0c7282174fe979f5913170cfe69017) · [VLABench 环境与资产安装](https://github.com/OpenMOSS/VLABench/blob/cf588fe60c0c7282174fe979f5913170cfe69017/QuickStart.md)
 
@@ -32,10 +32,29 @@ python -m experiments.grasping.desktop --seeds 20 --record \
 | 图书 | `book_rearrange` | 5043 | 目标书均在书架内且沿 X 轴按指定顺序排列 |
 | 试管 | `select_chemistry_tube` | 42 | 指定标签的试管离开原支架 |
 | 试管 | `select_chemistry_tube_spatial` | 43 | 第二行第四列的试管离开原支架 |
+| 水果 | `select_fruit` | 42 | 指定的苹果位于餐盘内 |
+| 水果 | `select_fruit_spatial` | 43 | 指定托盘中的橙子满足餐盘容纳条件 |
+| 台球 | `select_billiards` | 42 | 1 号全色球进入任一球袋的容纳范围 |
+| 台球 | `select_billiards_spatial` | 43 | 10 号花球进入右侧中袋的容纳范围 |
 
-图书拼接中排序片段用 5 倍速，单独录像保留原速。[图书拼接 MP4](results/books.mp4) · [排序原速 MP4](results/book_rearrange.mp4) · [图书运行记录](results/books.json)
+图书拼接中排序片段用 2 倍速，单独录像保留原速。[图书拼接 MP4](results/books.mp4) · [排序原速 MP4](results/book_rearrange.mp4) · [图书运行记录](results/books.json)
 
 两段试管录像使用固定视角，各自展示实际夹取及提离支架。任务记录保留初态和终态的 `NotContainCondition`。[试管拼接 MP4](results/tubes.mp4) · [试管运行记录](results/tubes.json)
+
+水果任务分别展示按名称选择和按容器位置选择。两次回合结束时，指定水果均满足餐盘的 `ContainCondition`。橙子回合在该条件触发时结束，末帧仍处于餐盘上方。[水果拼接 MP4](results/fruit.mp4) · [水果运行记录](results/fruit.json)
+
+台球任务分别演示任选球袋和指定球袋。两个回合均完成夹取与放置，目标球通过原任务的 `ContainCondition` 判定。[台球拼接 MP4](results/billiards.mp4) · [台球运行记录](results/billiards.json)
+
+### 录制专家回合
+
+在安装好 VLABench 及其资产的环境中，从本仓库的根目录执行。脚本启动指定任务，运行上游专家技能，并将固定视角 MP4、初始场景配置和逐阶段成功条件写入新的输出目录。水果和台球的运行记录包含种子和相机编号。[录制脚本](record_vlabench.py)
+
+```bash
+MUJOCO_GL=osmesa OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  python -m experiments.grasping.record_vlabench \
+  --checkout ../VLABench --task select_fruit --seed 42 --camera 0 \
+  --output-dir runs/vlabench/apple-42
+```
 
 ## 视频拼接
 

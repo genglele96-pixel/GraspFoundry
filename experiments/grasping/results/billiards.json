@@ -1,0 +1,130 @@
+{
+  "benchmark": "OpenMOSS/VLABench",
+  "upstream_commit": "cf588fe60c0c7282174fe979f5913170cfe69017",
+  "records": [
+    {
+      "task": "select_billiards",
+      "seed": 42,
+      "instruction": "Please put the solid_1 in any hole.",
+      "controller": "built_in_expert",
+      "camera_id": 2,
+      "resolution": 432,
+      "fps": 10,
+      "frames": 127,
+      "control_steps": 115,
+      "success": true,
+      "initial_conditions": {
+        "type": "ConditionSet",
+        "met": false,
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": false
+          }
+        ]
+      },
+      "final_conditions": {
+        "type": "ConditionSet",
+        "met": true,
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": true
+          }
+        ]
+      },
+      "stages": [
+        {
+          "skill": "pick",
+          "stage_success": true,
+          "conditions": {
+            "type": "ConditionSet",
+            "met": false,
+            "children": [
+              {
+                "type": "ContainCondition",
+                "met": false
+              }
+            ]
+          }
+        },
+        {
+          "skill": "place",
+          "stage_success": true,
+          "conditions": {
+            "type": "ConditionSet",
+            "met": true,
+            "children": [
+              {
+                "type": "ContainCondition",
+                "met": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "task": "select_billiards_spatial",
+      "seed": 43,
+      "instruction": "Please put the striped_10 in the right middle pocket.",
+      "controller": "built_in_expert",
+      "camera_id": 2,
+      "resolution": 432,
+      "fps": 10,
+      "frames": 156,
+      "control_steps": 144,
+      "success": true,
+      "initial_conditions": {
+        "type": "ConditionSet",
+        "met": false,
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": false
+          }
+        ]
+      },
+      "final_conditions": {
+        "type": "ConditionSet",
+        "met": true,
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": true
+          }
+        ]
+      },
+      "stages": [
+        {
+          "skill": "pick",
+          "stage_success": true,
+          "conditions": {
+            "type": "ConditionSet",
+            "met": false,
+            "children": [
+              {
+                "type": "ContainCondition",
+                "met": false
+              }
+            ]
+          }
+        },
+        {
+          "skill": "place",
+          "stage_success": true,
+          "conditions": {
+            "type": "ConditionSet",
+            "met": true,
+            "children": [
+              {
+                "type": "ContainCondition",
+                "met": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

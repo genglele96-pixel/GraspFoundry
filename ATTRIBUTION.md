@@ -6,9 +6,9 @@
 
 本合集制作的录像及剪辑按 CC BY-NC 4.0 分享，画面中的上游资产沿用各自的许可。官方任务复现、插装恢复及桌面薄件抓取的录像含 ManiSkill 仿真资产。三项精细操作的对照录像使用本合集实现的程序化夹具。引用或改编媒体时请注明本合集及适用的资产来源，附上许可链接并标明修改。[ManiSkill 资产许可](https://github.com/mani-skill/ManiSkill/blob/a4a4f9272ad64b1564035874b605ceb687b63ed8/README.md#license) · [CC BY-NC 4.0 正文](licenses/CC-BY-NC-4.0.txt)
 
-## VLABench 图书与试管仿真
+## VLABench 抓取仿真
 
-图书及试管录像在基于 `cf588fe60c0c7282174fe979f5913170cfe69017` 的 OpenMOSS/VLABench 工作副本中运行并录制，使用其 MuJoCo 场景、机器人及物体资产。图书录像截取了统一的固定视角，排序片段的拼接版做了加速处理。VLABench 源码采用 MIT 许可，场景和物体素材由上游分发并保有各自的权利声明。[VLABench 项目](https://github.com/OpenMOSS/VLABench/tree/cf588fe60c0c7282174fe979f5913170cfe69017) · [MIT 许可](https://github.com/OpenMOSS/VLABench/blob/cf588fe60c0c7282174fe979f5913170cfe69017/LICENSE.txt) · [论文](https://arxiv.org/abs/2412.18194)
+图书、试管、水果及台球录像在基于 `cf588fe60c0c7282174fe979f5913170cfe69017` 的 OpenMOSS/VLABench 工作副本中运行并录制，使用其 MuJoCo 场景、机器人及物体资产。图书录像截取了统一的固定视角，排序片段的拼接版做了加速处理。VLABench 源码采用 MIT 许可，场景和物体素材由上游分发并保有各自的权利声明。[VLABench 项目](https://github.com/OpenMOSS/VLABench/tree/cf588fe60c0c7282174fe979f5913170cfe69017) · [MIT 许可](https://github.com/OpenMOSS/VLABench/blob/cf588fe60c0c7282174fe979f5913170cfe69017/LICENSE.txt) · [论文](https://arxiv.org/abs/2412.18194)
 
 ## ManiSkill 与官方演示
 

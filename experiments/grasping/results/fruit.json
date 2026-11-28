@@ -1,0 +1,70 @@
+{
+  "benchmark": "OpenMOSS/VLABench",
+  "upstream_commit": "cf588fe60c0c7282174fe979f5913170cfe69017",
+  "records": [
+    {
+      "task": "select_fruit",
+      "seed": 42,
+      "instruction": "Put the apple into the plate_seen",
+      "controller": "built_in_expert",
+      "success": true,
+      "control_steps": 145,
+      "camera_id": 0,
+      "resolution": 432,
+      "fps": 10,
+      "frames": 157,
+      "initial_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": false
+          }
+        ],
+        "met": false
+      },
+      "final_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": true
+          }
+        ],
+        "met": true
+      }
+    },
+    {
+      "task": "select_fruit_spatial",
+      "seed": 43,
+      "instruction": "Put the orange in tray_seen into the plate_seen",
+      "controller": "built_in_expert",
+      "success": true,
+      "control_steps": 116,
+      "camera_id": 2,
+      "resolution": 432,
+      "fps": 10,
+      "frames": 128,
+      "initial_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": false
+          }
+        ],
+        "met": false
+      },
+      "final_conditions": {
+        "type": "ConditionSet",
+        "children": [
+          {
+            "type": "ContainCondition",
+            "met": true
+          }
+        ],
+        "met": true
+      }
+    }
+  ]
+}
