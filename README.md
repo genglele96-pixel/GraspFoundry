@@ -1,44 +1,46 @@
 # Kinematic Atlas
 
-Robot-arm grasping and precision assembly in simulation.
+Robot manipulation scenes and simulation demonstrations.
 
-## 机械臂操作仿真
+## 机器人操作任务图谱
 
-按操作对象并排展示同类任务。点击动图可打开对应的完整拼接 MP4。[运行记录、复现命令与来源](experiments/grasping/README.md)
+围绕物体、夹具和任务目标搭建场景，按主要操作能力组织 6 类任务。每类并排展示 8 条仿真轨迹，所有片段按原片的 **2 倍速**播放。点击动图可打开高清 MP4。[基准对比、48 项任务与来源](experiments/grasping/BENCHMARKS.md)
 
-### 图书抓取与上架
+### 目标辨识与抓取
 
-我在本地搭建了书架抓取与上架仿真。机械臂需要在相邻图书之间对准夹爪，稳定抽出指定的书。排序上架还要求机械臂控制书本姿态，并按指定顺序摆放。排序片段以 2 倍速播放。[排序上架原速录像](experiments/grasping/results/book_rearrange.mp4)
+桌面、书架和试管架内放置形状或外观相近的物体。任务用名称、类别或标识指定目标，要求机械臂在相邻物体留下的空隙中对准夹爪并完成稳定夹取。
 
-[![按书名取书、按位置取书和排序上架并排仿真](experiments/grasping/results/books.gif)](experiments/grasping/results/books.mp4)
+[![目标辨识和抓取的八项任务](preview/benchmark/target-selection.gif)](preview/benchmark/target-selection.mp4)
 
-### 试管抓取
+### 空间定位与归位
 
-复现 VLABench 的按标签取试管和按架位取试管。
+场景用书架层位、试管架孔位、餐盘、托盘和球袋规定目标或落点。机械臂需要根据物体之间的空间关系选目标，并控制搬运和释放位置。
 
-[![按标签与按架位取试管的并排仿真](experiments/grasping/results/tubes.gif)](experiments/grasping/results/tubes.mp4)
+[![空间定位和归位的八项任务](preview/benchmark/spatial-placement.gif)](preview/benchmark/spatial-placement.mp4)
 
-### 水果抓取与装盘
+### 接触控制与工具操作
 
-机械臂夹住苹果的曲面并将它放进餐盘。取橙子时，桌面上另有一个外观相同的橙子，机械臂需要从指定托盘内取出正确目标并移到餐盘上方。
+在桌面上布置可滑动或滚动的工件，并加入拉钩、笔和锤子。任务涵盖推拉、滚球、描线和敲击，要求控制接触方向、轨迹和施力时机。
 
-[![苹果装盘与从指定托盘取橙子的并排仿真](experiments/grasping/results/fruit.gif)](experiments/grasping/results/fruit.mp4)
+[![接触控制和工具操作的八项任务](preview/benchmark/contact-and-tools.gif)](preview/benchmark/contact-and-tools.mp4)
 
-### 台球抓取与入袋
+### 姿态对齐与精密装配
 
-机械臂从多颗外观不同的球里夹起目标。一项允许放入任意球袋，另一项要求把指定花色的球送到右侧中袋，考验圆球夹持和落点控制。
+通过孔位、插座、键槽、支架和可堆叠工件限制目标位姿。夹爪或受控探头要对准配合面，控制插入方向或释放姿态，使零件落座或保持堆叠稳定。[插装恢复实验](experiments/peg_recovery/README.md) · [精细操作配对评测](experiments/precision_suite/README.md)
 
-[![按球号抓取台球和放入指定球袋的并排仿真](experiments/grasping/results/billiards.gif)](experiments/grasping/results/billiards.mp4)
+[![姿态对齐和精密装配的八项任务](preview/benchmark/precision-assembly.gif)](preview/benchmark/precision-assembly.mp4)
 
-### 桌面薄件抓取
+### 关节机构操控
 
-在 ManiSkill 中设计两项 Panda 抓取任务：从窄槽拔取门禁卡，以及抓起传感器模块后放入定位托盘。两项任务各在 5 个初始摆位下通过仿真判定。[任务实现、验收条件与运行命令](experiments/grasping/README.md)
+场景包含抽屉、柜门、开关、转钮、滑扣和拨杆。操作者需要先对准把手或触点，再沿滑轨或绕铰链运动，直到机构进入要求的开合或锁定状态。
 
-[![拔取门禁卡与传感器模块归位的并排仿真](experiments/grasping/results/desktop.gif)](experiments/grasping/results/desktop.mp4)
+[![关节机构操控的八项任务](preview/benchmark/articulated-fixtures.gif)](preview/benchmark/articulated-fixtures.mp4)
 
-### 精细装配与接触恢复
+### 多步任务与双臂协作
 
-机械臂插装卡滞恢复，以及键槽落座、滑扣锁定与拨杆闭合的配对评测。[插装恢复](experiments/peg_recovery/README.md) · [精细装配](experiments/precision_suite/README.md)
+在共享工作区放置多个物体和操作目标。机械臂按顺序完成上架或整理。双臂场景还涉及交接、分工、同步搬运以及避开对方的操作空间。
+
+[![多步任务和双臂协作的八项任务](preview/benchmark/sequences-and-coordination.gif)](preview/benchmark/sequences-and-coordination.mp4)
 
 ## 示例任务
 

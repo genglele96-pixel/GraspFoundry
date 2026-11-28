@@ -10,6 +10,12 @@
 
 图书、试管、水果及台球录像在基于 `cf588fe60c0c7282174fe979f5913170cfe69017` 的 OpenMOSS/VLABench 工作副本中运行并录制，使用其 MuJoCo 场景、机器人及物体资产。图书录像截取了统一的固定视角，排序片段的拼接版做了加速处理。VLABench 源码采用 MIT 许可，场景和物体素材由上游分发并保有各自的权利声明。[VLABench 项目](https://github.com/OpenMOSS/VLABench/tree/cf588fe60c0c7282174fe979f5913170cfe69017) · [MIT 许可](https://github.com/OpenMOSS/VLABench/blob/cf588fe60c0c7282174fe979f5913170cfe69017/LICENSE.txt) · [论文](https://arxiv.org/abs/2412.18194)
 
+## LIBERO 与 RoboTwin 2.0 演示
+
+LIBERO 片段来自 Liu、Zhu 等人的官方示范数据，使用修订 `f13aa24a3da8c43c7225569f28c562979fa0e35a` 中 `demo_0` 的工作区图像。数据源标注为 Apache-2.0。图谱将帧转为视频，并统一拼接速度。[LIBERO 项目](https://libero-project.github.io/) · [固定数据版本](https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/tree/f13aa24a3da8c43c7225569f28c562979fa0e35a)
+
+RoboTwin 2.0 片段来自 Tianxing Chen 等人发布的专家数据，使用修订 `3dc3b798668feb99ac61cc9086d84cbcc3d79186` 中的 `demo_clean` 视频。数据源标注为 MIT。图谱保留头部相机画面，并做了缩放、倍速和版面拼接。各片段的原始数据位置和回合编号列在任务图谱中。[论文](https://arxiv.org/abs/2506.18088) · [固定数据版本](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/tree/3dc3b798668feb99ac61cc9086d84cbcc3d79186) · [上游 MIT 声明](licenses/RoboTwin-MIT.txt) · [任务索引](experiments/grasping/BENCHMARKS.md)
+
 ## ManiSkill 与官方演示
 
 仿真环境和运动规划示例来自 ManiSkill 贡献者。使用的版本为 `v3.0.1`，提交为 `a4a4f9272ad64b1564035874b605ceb687b63ed8`。绘图任务使用了本合集修改的 PandaStick 规划器初始化调用，以匹配 ManiSkill 3.0.1 的基类参数。 [ManiSkill 固定提交](https://github.com/mani-skill/ManiSkill/tree/a4a4f9272ad64b1564035874b605ceb687b63ed8) · [复现补丁](patches/)
