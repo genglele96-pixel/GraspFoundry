@@ -6,9 +6,19 @@ Robot simulation experiments in manipulation, locomotion, and drawing.
 
 ## 自研实验
 
-**插装卡滞检测与恢复**研究机械臂在孔位估计偏差下的表现。在同样的准备动作和控制步数预算下，比较直接插入、固定搜索和基于接触力及末端前进量的恢复策略。首轮独立验证共运行 240 次试验。[实验设计、结果与复现命令](experiments/peg_recovery/README.md) · [同一场景对照录像](experiments/peg_recovery/results/seed-107-6mm.mp4)
+点击动图可打开对应的完整 MP4 对照录像。
 
-**三项精细操作配对评测**实现非对称键槽落座、导轨滑扣锁定和旋转拨杆闭合。任务使用自定义 PhysX 接触场景和笛卡尔驱动工具，共完成 156 个留出验证场景，每个场景运行一对试验。[任务实现与评测结果](experiments/precision_suite/README.md) · [并排对照录像](experiments/precision_suite/results/paired-comparisons.mp4)
+### 插装卡滞检测与恢复
+
+研究机械臂在孔位估计偏差下的表现。在同样的准备动作和控制步数预算下，比较直接插入、固定搜索和基于接触力及末端前进量的恢复策略。首轮独立验证共运行 240 次试验。[实验设计、结果与复现命令](experiments/peg_recovery/README.md)
+
+[![孔位偏差 6 mm 时的直接插入与接触恢复并排对照](preview/peg-recovery.gif)](experiments/peg_recovery/results/seed-107-6mm.mp4)
+
+### 三项精细操作配对评测
+
+实现非对称键槽落座、导轨滑扣锁定和旋转拨杆闭合。任务使用自定义 PhysX 接触场景和笛卡尔驱动工具，共完成 156 个留出验证场景，每个场景运行一对试验。[任务实现与评测结果](experiments/precision_suite/README.md)
+
+[![键槽落座、滑扣锁定与拨杆闭合的基线和反馈策略并排对照](preview/precision-suite.gif)](experiments/precision_suite/results/paired-comparisons.mp4)
 
 ## 示例任务
 
