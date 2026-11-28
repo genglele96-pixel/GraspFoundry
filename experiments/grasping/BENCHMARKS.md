@@ -85,7 +85,7 @@
 | 对准插头和插座 | ManiSkill 3 · `PlugCharger-v1` | panda · 种子 0 规划，首次成功 152 步，默认上限 200 | [本地录像](../../planned/panda/PlugCharger-v1/demo.mp4) |
 | 双块堆叠 | ManiSkill 3 · `StackCube-v1` | panda · 种子 0 规划，首次成功 102 步，默认上限 50 | [本地录像](../../planned/panda/StackCube-v1/demo.mp4) |
 | 三块组成金字塔 | ManiSkill 3 · `StackPyramid-v1` | panda · 种子 2 规划，首次成功 171 步，默认上限 250 | [本地录像](../../planned/panda/StackPyramid-v1/demo.mp4) |
-| 非对称键槽落座 | Kinematic Atlas · `slot_seating` | 种子 100 · 6 mm 估计误差 · 反馈控制 | [精细操作配对记录](../precision_suite/results/trials.csv) |
+| 对准杯柄挂到架上 | RoboTwin 2.0 · `hanging_mug` | demo_clean · aloha_agilex · 回合 0 · 种子 0 | [视频包](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/blob/3dc3b798668feb99ac61cc9086d84cbcc3d79186/dataset/hanging_mug/demo_clean.zip) |
 | 将手机放入支架 | RoboTwin 2.0 · `place_phone_stand` | demo_clean · aloha_agilex · 回合 0 · 种子 0 | [视频包](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/blob/3dc3b798668feb99ac61cc9086d84cbcc3d79186/dataset/place_phone_stand/demo_clean.zip) |
 | 对齐叠放三只碗 | RoboTwin 2.0 · `stack_bowls_three` | demo_clean · aloha_agilex · 回合 0 · 种子 1 | [视频包](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/blob/3dc3b798668feb99ac61cc9086d84cbcc3d79186/dataset/stack_bowls_three/demo_clean.zip) |
 
@@ -95,8 +95,8 @@
 
 | 任务 | 基准与任务编号 | 回合 | 来源 |
 | --- | --- | --- | --- |
-| 沿导轨推动滑扣 | Kinematic Atlas · `slider_latch` | 种子 100 · 8 mm 估计误差 · 反馈控制 | [精细操作配对记录](../precision_suite/results/trials.csv) |
-| 旋转拨杆闭合 | Kinematic Atlas · `rotary_latch` | 种子 100 · 14° 估计误差 · 反馈控制 | [精细操作配对记录](../precision_suite/results/trials.csv) |
+| 双臂开抽屉并收纳魔方 | RoboTwin 2.0 · `put_object_cabinet` | demo_clean · aloha_agilex · 回合 0 · 种子 0 | [视频包](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/blob/3dc3b798668feb99ac61cc9086d84cbcc3d79186/dataset/put_object_cabinet/demo_clean.zip) |
+| 拉开微波炉门 | RoboTwin 2.0 · `open_microwave` | demo_clean · aloha_agilex · 回合 0 · 种子 0 | [视频包](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/blob/3dc3b798668feb99ac61cc9086d84cbcc3d79186/dataset/open_microwave/demo_clean.zip) |
 | 拉开中层抽屉 | LIBERO · `libero_goal_0` | 官方示范 demo_0 · 工作区相机 | [HDF5](https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/blob/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_goal/open_the_middle_drawer_of_the_cabinet_demo.hdf5) |
 | 旋动炉灶旋钮 | LIBERO · `libero_goal_7` | 官方示范 demo_0 · 工作区相机 | [HDF5](https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/blob/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_goal/turn_on_the_stove_demo.hdf5) |
 | 关闭微波炉门 | LIBERO · `libero_90_33` | 官方示范 demo_0 · 工作区相机 | [HDF5](https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/blob/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_90/KITCHEN_SCENE6_close_the_microwave_demo.hdf5) |

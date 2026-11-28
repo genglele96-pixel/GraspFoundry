@@ -26,13 +26,13 @@ Robot manipulation scenes and simulation demonstrations.
 
 ### 姿态对齐与精密装配
 
-通过孔位、插座、键槽、支架和可堆叠工件限制目标位姿。夹爪或受控探头要对准配合面，控制插入方向或释放姿态，使零件落座或保持堆叠稳定。[插装恢复实验](experiments/peg_recovery/README.md) · [精细操作配对评测](experiments/precision_suite/README.md)
+孔位、插座、挂架和可堆叠工件限制了物体的目标姿态。机械臂调整夹爪的角度和进给方向，完成插接、挂杯或稳定堆叠。[插装恢复实验](experiments/peg_recovery/README.md) · [独立探头接触评测](experiments/precision_suite/README.md)
 
 [![姿态对齐和精密装配的八项任务](preview/benchmark/precision-assembly.gif)](preview/benchmark/precision-assembly.mp4)
 
 ### 关节机构操控
 
-场景包含抽屉、柜门、开关、转钮、滑扣和拨杆。操作者需要先对准把手或触点，再沿滑轨或绕铰链运动，直到机构进入要求的开合或锁定状态。
+场景包含抽屉、微波炉门、笔记本屏幕、开关、旋钮和订书机。机械臂对准把手或触点，沿滑轨或绕转轴运动，将机构打开、关闭或触发。
 
 [![关节机构操控的八项任务](preview/benchmark/articulated-fixtures.gif)](preview/benchmark/articulated-fixtures.mp4)
 
