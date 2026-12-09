@@ -1,0 +1,517 @@
+[
+  {
+    "suite": "puma_v3_fig4_level1_5",
+    "format_version": 1,
+    "task_name": "adjust_bottle",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 5,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100001,
+      100003,
+      100007,
+      100008
+    ],
+    "rejected": [
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100004,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100005,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100006,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "puma_v3_fig4_level1_5",
+    "format_version": 1,
+    "task_name": "handover_mic",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 5,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100003,
+      100004,
+      100005,
+      100009
+    ],
+    "rejected": [
+      {
+        "seed": 100001,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100006,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100007,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100008,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "puma_v3_fig4_level1_5",
+    "format_version": 1,
+    "task_name": "hanging_mug",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 5,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100001,
+      100004,
+      100005,
+      100006
+    ],
+    "rejected": [
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100003,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "puma_v3_fig4_level1_5",
+    "format_version": 1,
+    "task_name": "move_can_pot",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 5,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100005,
+      100006,
+      100010,
+      100011
+    ],
+    "rejected": [
+      {
+        "seed": 100001,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100003,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100004,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100007,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100008,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100009,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "puma_v3_fig4_level1_5",
+    "format_version": 1,
+    "task_name": "place_container_plate",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 5,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100003,
+      100004,
+      100005,
+      100006
+    ],
+    "rejected": [
+      {
+        "seed": 100001,
+        "reason": "exception"
+      },
+      {
+        "seed": 100002,
+        "reason": "exception"
+      }
+    ]
+  },
+  {
+    "suite": "rdt_1b_level1_10",
+    "format_version": 1,
+    "task_name": "adjust_bottle",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 10,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100001,
+      100003,
+      100007,
+      100008,
+      100010,
+      100011,
+      100012,
+      100013,
+      100014
+    ],
+    "rejected": [
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100004,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100005,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100006,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100009,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "rdt_1b_level1_10",
+    "format_version": 1,
+    "task_name": "handover_mic",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 10,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100003,
+      100004,
+      100005,
+      100009,
+      100011,
+      100013,
+      100014,
+      100015,
+      100018
+    ],
+    "rejected": [
+      {
+        "seed": 100001,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100006,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100007,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100008,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100010,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100012,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100016,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100017,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "rdt_1b_level1_10",
+    "format_version": 1,
+    "task_name": "hanging_mug",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 10,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100001,
+      100004,
+      100005,
+      100006,
+      100007,
+      100008,
+      100014,
+      100018,
+      100021
+    ],
+    "rejected": [
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100003,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100009,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100010,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100011,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100012,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100013,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100015,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100016,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100017,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100019,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100020,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "rdt_1b_level1_10",
+    "format_version": 1,
+    "task_name": "move_can_pot",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 10,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100005,
+      100006,
+      100010,
+      100011,
+      100012,
+      100013,
+      100016,
+      100020,
+      100021
+    ],
+    "rejected": [
+      {
+        "seed": 100001,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100002,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100003,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100004,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100007,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100008,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100009,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100014,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100015,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100017,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100018,
+        "reason": "expert_check_fail"
+      },
+      {
+        "seed": 100019,
+        "reason": "expert_check_fail"
+      }
+    ]
+  },
+  {
+    "suite": "rdt_1b_level1_10",
+    "format_version": 1,
+    "task_name": "place_container_plate",
+    "task_config": "demo_clean_dynamic",
+    "embodiment": [
+      "aloha-agilex"
+    ],
+    "cli_seed": 0,
+    "st_seed": 100000,
+    "test_num": 10,
+    "use_dynamic": true,
+    "dynamic_level": 1,
+    "dynamic_coefficient": 0.1,
+    "git_commit": "9c94f2d3a700fff3b65f041df4038d497139ed1f",
+    "accepted_seeds": [
+      100000,
+      100003,
+      100004,
+      100005,
+      100006,
+      100007,
+      100008,
+      100009,
+      100010,
+      100011
+    ],
+    "rejected": [
+      {
+        "seed": 100001,
+        "reason": "exception"
+      },
+      {
+        "seed": 100002,
+        "reason": "exception"
+      }
+    ]
+  }
+]

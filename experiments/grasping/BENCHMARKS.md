@@ -2,7 +2,7 @@
 
 图谱按任务成功所依赖的主要操作归类。每个面板是一条仿真轨迹，来自本地运行、动作回放或上游演示。各基准保留各自的终止和成功定义。视频以源录像的 2 倍速播放，面板同步起播，较短的录像停在末帧。
 
-## 四套基准的任务设计
+## 五套基准的任务设计
 
 | 基准 | 场景设计 | 评测重点 |
 | --- | --- | --- |
@@ -10,6 +10,7 @@
 | VLABench | MuJoCo 场景包含语义标签、干扰物和位置变化。论文划分 60 类基础任务和 40 类组合任务。 | 从指令定位对象和空间关系，并在需要时分解成多步操作。 [项目与任务示例](https://vlabench.github.io/) |
 | LIBERO | 在 MuJoCo 家庭场景用语言和 BDDL 定义目标。Spatial、Object、Goal 分别控制空间关系、物体或目标变化，LIBERO-100 进一步分为 90 项预训练任务和 10 项下游任务。 | 在受控分布变化下检验知识迁移，长程任务还要求达成多个目标条件。 [项目说明](https://github.com/Lifelong-Robot-Learning/LIBERO) · [官方数据](https://libero-project.github.io/datasets) |
 | RoboTwin 2.0 | 50 项操作任务覆盖五种机器人本体，自动生成专家轨迹，并可改变桌面干扰物、灯光、背景、台面高度和指令。 | 双臂交接、协作搬运和操作顺序，以及改变环境后的泛化。 [任务卡](https://robotwin-platform.github.io/doc/tasks/) · [项目说明](https://robotwin-platform.github.io/) |
+| DOMINO | 在 RoboTwin 2.0 场景中增加自主运动的物体或放置目标，提供动态拦截、跟踪与三级运动复杂度。 | 移动物体抓取、运动交接和追踪放置。使用成功率、操作得分和工作区越界判断。[五项动态操作实测](../dynamic_manipulation/README.md) |
 
 ## ManiSkill 中的其他任务设计
 

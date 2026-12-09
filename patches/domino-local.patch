@@ -1,0 +1,1470 @@
+diff --git a/description/task_instruction/adjust_bottle.json b/description/task_instruction/adjust_bottle.json
+index e19302f..e6ce4a1 100644
+--- a/description/task_instruction/adjust_bottle.json
++++ b/description/task_instruction/adjust_bottle.json
+@@ -20,7 +20,7 @@
+     "Position {A} head-up and lift it",
+     "Grab {A} with {a} in a head-up way",
+     "Lift the bottle {A} up from the table",
+-    "Pick {A} head-up using the right arm",
++    "Pick {A} head-up using {a}",
+     "Grab {A} and lift it into a head-up position",
+     "Use {a} to pick up {A} in the correct orientation",
+     "Lift {A} from the table upright",
+@@ -66,4 +66,4 @@
+     "Lift {A} from the table using {a}.",
+     "Grab {A} on the table and raise it."
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/eval_local.sh b/eval_local.sh
+new file mode 100644
+index 0000000..bbab173
+--- /dev/null
++++ b/eval_local.sh
+@@ -0,0 +1,45 @@
++#!/usr/bin/env bash
++# Usage: bash eval_local.sh [task] [episodes] [seed] [task_config]
++set -eo pipefail
++cd "$(dirname "${BASH_SOURCE[0]}")"
++if [[ ${1:-} == --help || ${1:-} == -h ]]; then
++    echo "Usage: bash eval_local.sh [task] [episodes] [seed] [task_config]"
++    echo "Defaults: adjust_bottle 1 0 demo_clean_dynamic"
++    exit 0
++fi
++task=${1:-adjust_bottle}
++export TEST_NUM=${2:-1}
++seed=${3:-0}
++config=${4:-demo_clean_dynamic}
++[[ "$task" =~ ^[a-zA-Z0-9_]+$ && -f envs/$task.py ]] || { echo "Unknown task: $task" >&2; exit 2; }
++[[ "$config" =~ ^[a-zA-Z0-9_]+$ && -f task_config/$config.yml ]] || { echo "Unknown config: $config" >&2; exit 2; }
++[[ "$TEST_NUM" =~ ^[1-9][0-9]*$ && "$seed" =~ ^(0|[1-9][0-9]*)$ ]] || { echo "Invalid episodes or seed" >&2; exit 2; }
++
++puma_python=$(command -v "${PUMA_PYTHON:-python}")
++export puma_python
++export DOMINO_PYTHON
++DOMINO_PYTHON=$(command -v "${DOMINO_PYTHON:-python}")
++gpu_id=${PUMA_GPU_ID:-0}
++export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4
++export CUDA_VISIBLE_DEVICES="$gpu_id"
++unset DEBUG
++files="$PWD/policy/PUMA/examples/Robotwin/eval_files"
++# Pick an unused loopback port so an existing server won't receive this run.
++PORT=$("$puma_python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
++export PORT
++mkdir -p logs
++log=$(mktemp "$PWD/logs/puma-XXXXXX.log")
++echo "PUMA server log: $log"
++bash "$files/run_policy_server.sh" >"$log" 2>&1 &
++pid=$!
++cleanup() { kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; }
++trap cleanup EXIT
++trap 'exit 130' INT
++trap 'exit 143' TERM
++for ((i=0;i<180;i++)); do
++    kill -0 "$pid" 2>/dev/null || { cat "$log" >&2; exit 1; }
++    grep -Fq "server listening on 127.0.0.1:$PORT" "$log" && break
++    sleep 1
++done
++(( i < 180 )) || { tail "$log" >&2; echo "Server startup timed out" >&2; exit 1; }
++bash "$files/eval.sh" "$task" "$config" "${PUMA_EVAL_SETTING:-puma_local}" "$seed" "$gpu_id" "$PORT" 127.0.0.1
+diff --git a/policy/PUMA/PUMA/model/framework/PUMA.py b/policy/PUMA/PUMA/model/framework/PUMA.py
+index 9ff4d9c..8948051 100644
+--- a/policy/PUMA/PUMA/model/framework/PUMA.py
++++ b/policy/PUMA/PUMA/model/framework/PUMA.py
+@@ -84,7 +84,9 @@ class PUMA(baseframework):
+                 tokenizer.add_special_tokens(
+                     {"additional_special_tokens": [self.world_token]}
+                 )
+-                self.qwen_vl_interface.model.resize_token_embeddings(len(tokenizer))
++                self.qwen_vl_interface.model.resize_token_embeddings(
++                    len(tokenizer), mean_resizing=not world_cfg.get("inference_only", False)
++                )
+                 logger.info(
+                     f"Added special token '{self.world_token}' to tokenizer and "
+                     f"resized embeddings to {len(tokenizer)}."
+@@ -290,7 +292,7 @@ class PUMA(baseframework):
+                 )
+             pred_actions = self.action_model.predict_action(action_queries)
+ 
+-        normalized_actions = pred_actions.detach().cpu().numpy()
++        normalized_actions = pred_actions.detach().float().cpu().numpy()
+         return {"normalized_actions": normalized_actions}
+ 
+     def _gather_contiguous_action_query_embeddings(
+diff --git a/policy/PUMA/PUMA/model/framework/base_framework.py b/policy/PUMA/PUMA/model/framework/base_framework.py
+index b3819d5..9236c7f 100644
+--- a/policy/PUMA/PUMA/model/framework/base_framework.py
++++ b/policy/PUMA/PUMA/model/framework/base_framework.py
+@@ -91,16 +91,39 @@ class baseframework(PreTrainedModel):
+         model_config = config
+         model_config.trainer.pretrained_checkpoint = None
+         # FrameworkModel = cls(config=model_config, **kwargs) # TODO find cls by config
+-        FrameworkModel = build_framework(cfg=model_config)
++        inference_only = kwargs.pop("inference_only", False)
++        if inference_only:
++            from accelerate import init_empty_weights
++
++            model_config.framework.qwenvl.from_config_only = True
++            model_config.framework.world_model.inference_only = True
++            # Keep non-persistent buffers (e.g. rotary frequencies) initialized.
++            with init_empty_weights(include_buffers=False):
++                FrameworkModel = build_framework(cfg=model_config)
++        else:
++            FrameworkModel = build_framework(cfg=model_config)
+         # set for action un-norm
+         FrameworkModel.norm_stats = norm_stats
+         # Load from Checkpoint (Custom --> should load both *projector* and *llm* weights)
+-        model_state_dict = torch.load(pretrained_checkpoint, map_location="cpu")
++        if inference_only:
++            model_state_dict = torch.load(
++                pretrained_checkpoint, map_location="cpu", weights_only=True, mmap=True
++            )
++            training_only = ("world_query_module.supervisor.", "world_query_module.head.")
++            for key in list(model_state_dict):
++                if key.startswith(training_only):
++                    del model_state_dict[key]
++        else:
++            model_state_dict = torch.load(pretrained_checkpoint, map_location="cpu")
+         # logger.info(f"Loading model weights from `{pretrained_checkpoint}`")
+         model_keys = set(FrameworkModel.state_dict().keys())
+         checkpoint_keys = set(model_state_dict.keys())
+         try:
+-            FrameworkModel.load_state_dict(model_state_dict, strict=True)
++            FrameworkModel.load_state_dict(model_state_dict, strict=True, assign=inference_only)
++            if inference_only:
++                FrameworkModel.qwen_vl_interface.model.tie_weights()
++                FrameworkModel.requires_grad_(False)
++                logger.info(f"Loaded {len(model_keys)} policy tensors with strict key checking.")
+         except RuntimeError as e:
+             # must keep all keys matched
+             common_keys = model_keys.intersection(checkpoint_keys)
+diff --git a/policy/PUMA/PUMA/model/modules/grounding_sam/world_query.py b/policy/PUMA/PUMA/model/modules/grounding_sam/world_query.py
+index cf5fcb6..51786cf 100644
+--- a/policy/PUMA/PUMA/model/modules/grounding_sam/world_query.py
++++ b/policy/PUMA/PUMA/model/modules/grounding_sam/world_query.py
+@@ -28,6 +28,10 @@ class WorldQueryModule(nn.Module):
+             self.enabled = False
+             return
+ 
++        # predict_action still inserts world tokens but never computes target features.
++        if world_cfg.get("inference_only", False):
++            return
++
+         grounding_cfg = world_cfg.get("grounding", None)
+         if grounding_cfg is None:
+             raise ValueError("world_model.grounding is required when world query is enabled")
+diff --git a/policy/PUMA/PUMA/model/modules/vlm/QWen3.py b/policy/PUMA/PUMA/model/modules/vlm/QWen3.py
+index 24a6366..a289dea 100644
+--- a/policy/PUMA/PUMA/model/modules/vlm/QWen3.py
++++ b/policy/PUMA/PUMA/model/modules/vlm/QWen3.py
+@@ -72,12 +72,20 @@ class _QWen3_VL_Interface(nn.Module):
+ 
+         attn_impl = str(qwenvl_config.get("attn_implementation", "flash_attention_2"))
+         model_dtype = resolve_torch_dtype(qwenvl_config.get("model_dtype", "bfloat16"))
+-        model = Qwen3VLForConditionalGeneration.from_pretrained(
+-            model_id,
+-            attn_implementation=attn_impl,
+-            dtype=model_dtype,
+-            **load_kwargs
+-        )
++        if qwenvl_config.get("from_config_only", False):
++            from transformers import AutoConfig, AutoModelForImageTextToText
++
++            model = AutoModelForImageTextToText.from_config(
++                AutoConfig.from_pretrained(model_id, **load_kwargs),
++                attn_implementation=attn_impl, dtype=model_dtype,
++            )
++        else:
++            model = Qwen3VLForConditionalGeneration.from_pretrained(
++                model_id,
++                attn_implementation=attn_impl,
++                dtype=model_dtype,
++                **load_kwargs
++            )
+         if bool(qwenvl_config.get("enable_ascend_inference_adapter", False)):
+             configure_qwen3_ascend_inference(
+                 model,
+diff --git a/policy/PUMA/deployment/model_server/server_policy.py b/policy/PUMA/deployment/model_server/server_policy.py
+index fc6aae8..4d462ea 100644
+--- a/policy/PUMA/deployment/model_server/server_policy.py
++++ b/policy/PUMA/deployment/model_server/server_policy.py
+@@ -22,6 +22,7 @@ def main(args) -> None:
+     on_npu = torch.device(device).type == "npu"
+     vla = baseframework.from_pretrained( # TODO should auto detect framework from model path
+         args.ckpt_path,
++        inference_only=args.inference_only,
+         config_overrides=ascend_inference_config_overrides() if on_npu else None,
+     )
+ 
+@@ -40,7 +41,7 @@ def main(args) -> None:
+     # start websocket server
+     server = WebsocketPolicyServer(
+         policy=vla,
+-        host="0.0.0.0",
++        host=args.host,
+         port=args.port,
+         idle_timeout=args.idle_timeout,
+         metadata={"env": "simpler_env"},
+@@ -53,6 +54,9 @@ def build_argparser():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--ckpt_path", type=str, default="Qwen/Qwen2.5-VL-3B-Instruct")
+     parser.add_argument("--port", type=int, default=10093)
++    parser.add_argument("--host", default="127.0.0.1")
++    parser.add_argument("--inference_only", action="store_true",
++                        help="Load a complete policy checkpoint without training supervisors or base weights")
+     parser.add_argument("--device", type=str, default="cuda")
+     parser.add_argument("--use_bf16", action="store_true")
+     parser.add_argument("--idle_timeout" , type=int, default=1800, help="Idle timeout in seconds, -1 means never close")
+diff --git a/policy/PUMA/examples/Robotwin/eval_files/deploy_policy.yml b/policy/PUMA/examples/Robotwin/eval_files/deploy_policy.yml
+index 54dc6bf..9d52b9b 100644
+--- a/policy/PUMA/examples/Robotwin/eval_files/deploy_policy.yml
++++ b/policy/PUMA/examples/Robotwin/eval_files/deploy_policy.yml
+@@ -8,5 +8,5 @@ instruction_type: unseen
+ # PUMA Client Parameters
+ host: "127.0.0.1"
+ port: 9001
+-policy_ckpt_path: "/path/to/your/checkpoint/steps_100000_pytorch_model.pt"
++policy_ckpt_path: "policy/PUMA/playground/PUMA/checkpoints/steps_100000_pytorch_model.pt"
+ unnorm_key: "robotwin"
+diff --git a/policy/PUMA/examples/Robotwin/eval_files/eval.sh b/policy/PUMA/examples/Robotwin/eval_files/eval.sh
+index 538e8eb..e48d0b2 100644
+--- a/policy/PUMA/examples/Robotwin/eval_files/eval.sh
++++ b/policy/PUMA/examples/Robotwin/eval_files/eval.sh
+@@ -1,6 +1,8 @@
+ #!/bin/bash
+ 
+-ROBOTWIN_PATH=/path/to/DOMINO
++set -eo pipefail
++cd "$(dirname "${BASH_SOURCE[0]}")"
++ROBOTWIN_PATH=$(cd ../../../../.. && pwd)
+ 
+ policy_name="model2robotwin_interface"
+ task_name=${1}
+@@ -22,7 +24,7 @@ export PYTHONPATH=$ROBOTWIN_PATH:$PYTHONPATH
+ export PYTHONPATH=$PUMA_PATH:$PYTHONPATH
+ export PYTHONPATH=$EVAL_FILES_PATH:$PYTHONPATH
+ 
+-cd $ROBOTWIN_PATH
++cd "$ROBOTWIN_PATH"
+ 
+ echo "PYTHONPATH: $PYTHONPATH"
+ 
+@@ -32,6 +34,8 @@ override_args=(
+     --ckpt_setting "${ckpt_setting}"
+     --seed "${seed}"
+     --policy_name "${policy_name}"
++    --test_num "${TEST_NUM:-100}"
++    --policy_ckpt_path "${PUMA_CKPT:-$PUMA_PATH/playground/PUMA/checkpoints/steps_100000_pytorch_model.pt}"
+ )
+ 
+ if [ -n "${port}" ]; then
+@@ -40,7 +44,10 @@ fi
+ if [ -n "${host}" ]; then
+     override_args+=(--host "${host}") # override policy server host
+ fi
++if [ -n "${EPISODE_MANIFEST:-}" ]; then
++    override_args+=(--episode_manifest "${EPISODE_MANIFEST}")
++fi
+ 
+ PYTHONWARNINGS=ignore::UserWarning \
+-python script/eval_policy.py --config $DEPLOY_POLICY_PATH \
++"${DOMINO_PYTHON:-python}" script/eval_policy.py --config "$DEPLOY_POLICY_PATH" \
+     --overrides "${override_args[@]}"
+diff --git a/policy/PUMA/examples/Robotwin/eval_files/run_policy_server.sh b/policy/PUMA/examples/Robotwin/eval_files/run_policy_server.sh
+index 50b8fee..0dd9cd6 100644
+--- a/policy/PUMA/examples/Robotwin/eval_files/run_policy_server.sh
++++ b/policy/PUMA/examples/Robotwin/eval_files/run_policy_server.sh
+@@ -1,13 +1,11 @@
+-#!/bin/bash
+-export PYTHONPATH=$(pwd):${PYTHONPATH}
+-export puma_python=/path/to/puma/bin/python
+-your_ckpt=/path/to/your/checkpoint/steps_100000_pytorch_model.pt
+-gpu_id=0
+-port=9001
+-device=cuda   # cuda | npu (Ascend inference, see docs/ascend_inference.md)
+-
+-CUDA_VISIBLE_DEVICES=$gpu_id ${puma_python} deployment/model_server/server_policy.py \
+-    --ckpt_path ${your_ckpt} \
+-    --port ${port} \
+-    --device ${device} \
+-    --use_bf16
++#!/usr/bin/env bash
++set -eo pipefail
++cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
++export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
++export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
++export HF_HUB_OFFLINE=1
++ckpt="${PUMA_CKPT:-$PWD/playground/PUMA/checkpoints/steps_100000_pytorch_model.pt}"
++[[ -f "$ckpt" ]] || { echo "Missing checkpoint: $ckpt" >&2; exit 1; }
++exec "${puma_python:-python}" -u deployment/model_server/server_policy.py \
++    --ckpt_path "$ckpt" --port "${PORT:-9001}" --host 127.0.0.1 \
++    --device "${DEVICE:-cuda}" --use_bf16 --inference_only
+diff --git a/policy/PUMA/requirements-local-inference.txt b/policy/PUMA/requirements-local-inference.txt
+new file mode 100644
+index 0000000..06119c9
+--- /dev/null
++++ b/policy/PUMA/requirements-local-inference.txt
+@@ -0,0 +1,13 @@
++# Install torch and torchvision from the PyTorch cu128 index first.
++torch==2.7.1+cu128
++torchvision==0.22.1+cu128
++numpy==1.26.4
++transformers==4.57.0
++accelerate==1.5.2
++omegaconf==2.3.0
++websockets==15.0.1
++msgpack
++rich
++einops
++opencv-python-headless==4.11.0.86
++timm
+diff --git a/policy/RDT/.gitignore b/policy/RDT/.gitignore
+index 924ce29..415326d 100644
+--- a/policy/RDT/.gitignore
++++ b/policy/RDT/.gitignore
+@@ -1,7 +1,8 @@
+ processed_data/
+ training_data/
+ checkpoints/
++local_weights/
+ model_config/*.yml
+ wandb/*
+ !models/
+-!data/
+\ No newline at end of file
++!data/
+diff --git a/policy/RDT/deploy_policy.py b/policy/RDT/deploy_policy.py
+index c009a21..2e1cd5f 100644
+--- a/policy/RDT/deploy_policy.py
++++ b/policy/RDT/deploy_policy.py
+@@ -1,6 +1,5 @@
+ # import packages and module here
+-import sys, os
+-from .model import *
++import os
+ 
+ current_file_path = os.path.abspath(__file__)
+ parent_directory = os.path.dirname(current_file_path)
+@@ -12,6 +11,8 @@ def encode_obs(observation):  # Post-Process Observation
+ 
+ 
+ def get_model(usr_args):  # keep
++    from .model import RDT
++
+     model_name = usr_args["ckpt_setting"]
+     checkpoint_id = usr_args["checkpoint_id"]
+     left_arm_dim, right_arm_dim, rdt_step = (
+diff --git a/policy/RDT/local_client.py b/policy/RDT/local_client.py
+new file mode 100644
+index 0000000..e371301
+--- /dev/null
++++ b/policy/RDT/local_client.py
+@@ -0,0 +1,61 @@
++"""Transport for DOMINO's unmodified RDT camera order and action loop."""
++
++from collections import deque
++import json
++from pathlib import Path
++from time import perf_counter
++
++import numpy as np
++
++from deployment.model_server.tools.websocket_policy_client import WebsocketClientPolicy
++from .deploy_policy import eval, reset_model  # shared official evaluator
++
++
++class LocalRDTClient:
++    def __init__(self, port, rdt_step, inference_log):
++        self.client = WebsocketClientPolicy("127.0.0.1", int(port))
++        self.rdt_step = int(rdt_step)
++        self.inference_log = Path(inference_log)
++        self.reset_obsrvationwindows()
++
++    def reset_obsrvationwindows(self):
++        self.observation_window = None
++        self.step = 0
++
++    def set_episode_seed(self, seed):
++        self.seed = int(seed)
++
++    def set_language_instruction(self, instruction):
++        self.instruction = str(instruction)
++
++    def update_observation_window(self, images, state):
++        if self.observation_window is None:
++            self.observation_window = deque(maxlen=2)
++        self.observation_window.append(np.stack(images))
++        self.state = np.asarray(state, dtype=np.float32)
++
++    def get_action(self):
++        start = perf_counter()
++        response = self.client.predict_action({
++            "history": np.stack(self.observation_window),
++            "state": self.state,
++            "instruction": self.instruction,
++            "seed": self.seed,
++            "step": self.step,
++        })
++        round_trip_ms = (perf_counter() - start) * 1000
++        if not response.get("ok"):
++            raise RuntimeError(f"RDT inference failed: {response.get('error')}")
++        data = response["data"]
++        with self.inference_log.open("a", encoding="utf-8") as log:
++            record = {key: data[key] for key in ("ms", "language_ms", "peak_allocated_mib")}
++            record.update(seed=self.seed, step=self.step, round_trip_ms=round_trip_ms)
++            log.write(json.dumps(record) + "\n")
++        self.step += self.rdt_step
++        return data["actions"]
++
++
++def get_model(usr_args):
++    if (usr_args["left_arm_dim"], usr_args["right_arm_dim"]) != (6, 6):
++        raise ValueError("Local RDT is configured for the 6+6 joint Aloha-AgileX")
++    return LocalRDTClient(usr_args["port"], usr_args["rdt_step"], usr_args["inference_log"])
+diff --git a/policy/RDT/local_server.py b/policy/RDT/local_server.py
+new file mode 100644
+index 0000000..1705baa
+--- /dev/null
++++ b/policy/RDT/local_server.py
+@@ -0,0 +1,77 @@
++"""Run DOMINO's RDT model in its own inference environment."""
++
++import argparse
++import logging
++from pathlib import Path
++from time import perf_counter
++
++import numpy as np
++import torch
++
++from deployment.model_server.tools.websocket_policy_server import WebsocketPolicyServer
++from .model import RDT
++
++
++class LocalRDT:
++    def __init__(self, checkpoint):
++        if not torch.cuda.is_bf16_supported():
++            raise RuntimeError("CUDA BF16 is required for the local RDT model")
++        self.model = RDT(str(checkpoint), "DOMINO", 6, 6, 64)
++        self.language_cache = {}
++        print(f"RDT and vision dtypes: {next(self.model.policy.policy.parameters()).dtype}, "
++              f"{next(self.model.policy.vision_model.parameters()).dtype}")
++        print(f"T5 device and dtype: {next(self.model.text_encoder.parameters()).device}, "
++              f"{next(self.model.text_encoder.parameters()).dtype}")
++
++    @torch.inference_mode()
++    def predict_action(self, history, state, instruction, seed, step, **_):
++        if history.shape not in ((1, 3, 240, 320, 3), (2, 3, 240, 320, 3)):
++            raise ValueError(f"Unexpected RDT RGB camera input shape {history.shape}")
++        if history.dtype != np.uint8 or state.shape != (14,) or not np.isfinite(state).all():
++            raise ValueError("RDT expects uint8 RGB and 14 finite proprioception values")
++        if step == 0:
++            torch.manual_seed(seed)
++        if instruction not in self.language_cache:
++            start = perf_counter()
++            self.model.set_language_instruction(instruction)
++            self.language_cache[instruction] = self.model.lang_embeddings
++            language_ms = (perf_counter() - start) * 1000
++        else:
++            language_ms = 0.0
++        self.model.lang_embeddings = self.language_cache[instruction]
++        self.model.observation_window = None
++        for frame in history:
++            self.model.update_observation_window(frame, state)
++
++        torch.cuda.synchronize()
++        start = perf_counter()
++        actions = self.model.get_action()
++        torch.cuda.synchronize()
++        ms = (perf_counter() - start) * 1000
++        if actions.shape != (64, 14) or not np.isfinite(actions).all():
++            raise RuntimeError("RDT returned an invalid 64 × 14 action chunk")
++        return {
++            "actions": actions,
++            "ms": ms,
++            "language_ms": language_ms,
++            "peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20,
++        }
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--checkpoint", type=Path, required=True)
++    parser.add_argument("--port", type=int, required=True)
++    args = parser.parse_args()
++    if not args.checkpoint.is_file():
++        parser.error(f"Checkpoint missing: {args.checkpoint}")
++    logging.basicConfig(level=logging.INFO)
++    # The official 44.5 GB T5 file contains both encoder and decoder weights.
++    # Map it read-only so Transformers can materialize just the BF16 encoder.
++    with torch.serialization.set_default_mmap_options(torch.serialization.MAP_SHARED):
++        policy = LocalRDT(args.checkpoint)
++    WebsocketPolicyServer(policy, host="127.0.0.1", port=args.port).serve_forever()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/policy/RDT/model.py b/policy/RDT/model.py
+index e58d4b6..71b8842 100644
+--- a/policy/RDT/model.py
++++ b/policy/RDT/model.py
+@@ -89,11 +89,13 @@ class RDT:
+ 
+     def set_language_embed(self):
+         GPU = 0
+-        MODEL_PATH = os.path.join(self.global_path, "weights/RDT/t5-v1_1-xxl")
++        MODEL_PATH = os.environ.get(
++            "RDT_TEXT_ENCODER", os.path.join(self.global_path, "weights/RDT/t5-v1_1-xxl")
++        )
+         CONFIG_PATH = os.path.join(self.global_path, "RDT/configs/base.yaml")
+         with open(CONFIG_PATH, "r") as fp:
+             config = yaml.safe_load(fp)
+-        device = torch.device(f"cuda:{GPU}")
++        device = torch.device(os.environ.get("RDT_TEXT_DEVICE", f"cuda:{GPU}"))
+         text_embedder = T5Embedder(
+             from_pretrained=MODEL_PATH,
+             model_max_length=config["dataset"]["tokenizer_max_length"],
+@@ -139,7 +141,8 @@ class RDT:
+                 }, save_path)
+ 
+             del tokens, output
+-            torch.cuda.empty_cache()
++            if device.type == "cuda":
++                torch.cuda.empty_cache()
+             self.lang_embeddings = pred
+ 
+         print(f"successfully set instruction: {language_instruction}")
+@@ -222,7 +225,10 @@ class RDT:
+             "right_arm_dim": self.right_arm_dim,
+         }
+         # pretrained_text_encoder_name_or_path = "weights/RDT/t5-v1_1-xxl"
+-        pretrained_vision_encoder_name_or_path = os.path.join(self.global_path, "weights/RDT/siglip-so400m-patch14-384")
++        pretrained_vision_encoder_name_or_path = os.environ.get(
++            "RDT_VISION_ENCODER",
++            os.path.join(self.global_path, "weights/RDT/siglip-so400m-patch14-384"),
++        )
+         model = create_model(
+             args=args["config"],
+             dtype=torch.bfloat16,
+diff --git a/policy/RDT/requirements-local-inference.txt b/policy/RDT/requirements-local-inference.txt
+new file mode 100644
+index 0000000..618f842
+--- /dev/null
++++ b/policy/RDT/requirements-local-inference.txt
+@@ -0,0 +1,17 @@
++# Install torch and torchvision from the PyTorch cu128 index first.
++torch==2.7.1+cu128
++torchvision==0.22.1+cu128
++numpy==2.2.6
++Pillow==12.3.0
++opencv-python-headless==4.12.0.88
++huggingface-hub==0.35.3
++transformers==4.57.1
++diffusers==0.35.2
++safetensors==0.8.0
++timm==1.0.3
++einops==0.8.2
++accelerate==1.10.1
++sentencepiece==0.2.0
++msgpack==1.2.3
++websockets==15.0.1
++PyYAML==6.0.3
+diff --git a/policy/RDT/scripts/agilex_model.py b/policy/RDT/scripts/agilex_model.py
+index 753fcf8..c9dfe52 100644
+--- a/policy/RDT/scripts/agilex_model.py
++++ b/policy/RDT/scripts/agilex_model.py
+@@ -159,6 +159,9 @@ class RoboticDiffusionTransformerModel(object):
+             from safetensors.torch import load_model
+ 
+             load_model(self.policy, pretrained)
++        elif filename.endswith(".bin"):
++            weights = torch.load(pretrained, map_location="cpu", weights_only=True, mmap=True)
++            self.policy.load_state_dict(weights, strict=True)
+         else:
+             raise NotImplementedError(f"Unknown checkpoint format: {pretrained}")
+ 
+diff --git a/reproduce_puma.sh b/reproduce_puma.sh
+new file mode 100644
+index 0000000..9aaa476
+--- /dev/null
++++ b/reproduce_puma.sh
+@@ -0,0 +1,103 @@
++#!/usr/bin/env bash
++# Run the five tasks from the paper's dynamics-level experiment at Level 1.
++set -euo pipefail
++cd "$(dirname "${BASH_SOURCE[0]}")"
++
++episodes=${1:-5}
++seed=${2:-0}
++run=${3:-puma_five_tasks_$(date +%Y%m%d_%H%M%S)}
++if [[ ! "$episodes" =~ ^[1-9][0-9]*$ || ! "$seed" =~ ^(0|[1-9][0-9]*)$ || ! "$run" =~ ^[a-zA-Z0-9_-]+$ ]]; then
++    echo "Usage: bash reproduce_puma.sh [episodes_per_task] [seed_number] [run_name]" >&2
++    exit 2
++fi
++
++suite="$PWD/eval_result/reproduction/$run"
++mkdir -p "$suite"/{logs,manifests,results}
++exec 9>"$suite/.lock"
++flock -n 9 || { echo "This run is already active: $suite" >&2; exit 1; }
++echo "Run directory: $suite"
++
++domino_python=$(command -v "${DOMINO_PYTHON:-python}")
++gpu_id=${PUMA_GPU_ID:-0}
++min_free_mib=${PUMA_MIN_FREE_MIB:-13800}
++[[ "$min_free_mib" =~ ^[0-9]+$ ]] || { echo "PUMA_MIN_FREE_MIB must be nonnegative" >&2; exit 2; }
++config=demo_clean_dynamic
++tasks=(adjust_bottle handover_mic hanging_mug move_can_pot place_container_plate)
++export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4 CUDA_VISIBLE_DEVICES="$gpu_id"
++export PUMA_EVAL_SETTING=$run
++failed=0
++
++for task in "${tasks[@]}"; do
++    manifest="$suite/manifests/$task.pkl"
++    if [[ -f "$manifest" ]]; then
++        "$domino_python" - "$suite/manifests/$task.json" "$task" "$config" "$episodes" "$seed" <<'PY'
++import json
++import sys
++from pathlib import Path
++
++path, task, config, episodes, seed = sys.argv[1:]
++meta = json.loads(Path(path).read_text())["metadata"]
++actual = (meta["task_name"], meta["task_config"], meta["test_num"], meta["cli_seed"])
++requested = (task, config, int(episodes), int(seed))
++if actual != requested:
++    raise SystemExit(f"Existing manifest has settings {actual}. Use a different run name for {requested}.")
++PY
++    else
++        echo "Screening $task ($episodes episodes)"
++        if ! "$domino_python" -u script/screen_episodes.py --task_name "$task" --task_config "$config" \
++            --seed "$seed" --test_num "$episodes" --manifest_path "$manifest" >"$suite/logs/$task-screen.log" 2>&1; then
++            tail -n 15 "$suite/logs/$task-screen.log" >&2
++            failed=1
++            continue
++        fi
++    fi
++done
++
++for task in "${tasks[@]}"; do
++    manifest="$suite/manifests/$task.pkl"
++    if [[ ! -f "$manifest" ]]; then
++        continue
++    fi
++    if [[ -f "$suite/results/$task/_episodes_detail.json" ]]; then
++        echo "Using existing result for $task"
++        continue
++    fi
++    # PUMA and SAPIEN share one card. Wait if another workload is using it.
++    waiting_for_gpu=0
++    while true; do
++        free_mib=$(nvidia-smi -i "$gpu_id" --query-gpu=memory.free --format=csv,noheader,nounits)
++        if (( free_mib >= min_free_mib )); then
++            break
++        fi
++        if (( ! waiting_for_gpu )); then
++            echo "Waiting to evaluate $task. GPU $gpu_id has $free_mib MiB free, need $min_free_mib MiB."
++            waiting_for_gpu=1
++        fi
++        sleep 10
++    done
++    echo "Evaluating $task"
++    eval_log="$suite/logs/$task-eval.log"
++    nvidia-smi -i "$gpu_id" --query-gpu=memory.used --format=csv,noheader,nounits -lms 500 >"$suite/logs/$task-vram.txt" &
++    gpu_monitor=$!
++    trap 'kill "$gpu_monitor" 2>/dev/null || true' EXIT
++    if EPISODE_MANIFEST="$manifest" bash eval_local.sh "$task" "$episodes" "$seed" "$config" >"$eval_log" 2>&1; then
++        result_file=$(sed -n 's/^Data has been saved to \(.*\)$/\1/p' "$eval_log" | tail -n 1)
++        if [[ -n "$result_file" && -f "$result_file" ]]; then
++            ln -sfn "$PWD/${result_file%/*}" "$suite/results/$task"
++            tr '\r' '\n' <"$eval_log" | grep 'Success rate:' | tail -n 1
++        else
++            echo "Missing result path for $task in $eval_log" >&2
++            failed=1
++        fi
++    else
++        tail -c 3000 "$eval_log" >&2
++        failed=1
++    fi
++    kill "$gpu_monitor" 2>/dev/null || true
++    wait "$gpu_monitor" 2>/dev/null || true
++    trap - EXIT
++done
++if [[ -f script/summarize_puma_reproduction.py ]]; then
++    "$domino_python" script/summarize_puma_reproduction.py "$suite" --episodes "$episodes"
++fi
++exit "$failed"
+diff --git a/reproduce_rdt.sh b/reproduce_rdt.sh
+new file mode 100644
+index 0000000..ac50338
+--- /dev/null
++++ b/reproduce_rdt.sh
+@@ -0,0 +1,127 @@
++#!/usr/bin/env bash
++# Evaluate DOMINO's RDT adapter using fixed manifests and one local model server.
++set -euo pipefail
++cd "$(dirname "${BASH_SOURCE[0]}")"
++
++suite="${RDT_SUITE:-$PWD/eval_result/reproduction/rdt_1b_level1_10}"
++rdt_python=$(command -v "${RDT_PYTHON:-python}")
++sim_python=$(command -v "${DOMINO_PYTHON:-python}")
++weights_dir="$PWD/policy/RDT/local_weights"
++checkpoint="${RDT_CHECKPOINT:-$weights_dir/rdt-1b/pytorch_model.bin}"
++reference="$weights_dir"
++gpu_id=${RDT_GPU_ID:-0}
++export RDT_TEXT_ENCODER="${RDT_TEXT_ENCODER:-$reference/t5-v1_1-xxl}"
++export RDT_VISION_ENCODER="${RDT_VISION_ENCODER:-$reference/siglip-so400m-patch14-384}"
++export RDT_TEXT_DEVICE="${RDT_TEXT_DEVICE:-cpu}"
++export PYTHONPATH="$PWD:$PWD/policy/PUMA${PYTHONPATH:+:$PYTHONPATH}"
++export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 CUDA_VISIBLE_DEVICES="$gpu_id"
++export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4
++mkdir -p "$suite"/{logs,manifests,results}
++exec 9>"$suite/.evaluation.lock"
++flock -n 9 || { echo "Run already active: $suite" >&2; exit 1; }
++
++for encoder_path in "$RDT_TEXT_ENCODER" "$RDT_VISION_ENCODER"; do
++    [[ -f "$encoder_path/config.json" ]] || { echo "Missing encoder at $encoder_path" >&2; exit 1; }
++done
++
++tasks=(adjust_bottle handover_mic hanging_mug move_can_pot place_container_plate)
++if [[ ${1:-} != --smoke ]]; then
++    for task in "${tasks[@]}"; do
++        manifest="$suite/manifests/$task.pkl"
++        if [[ ! -s "$manifest" || ! -s "${manifest%.pkl}.json" ]]; then
++            echo "Screening $task (10 episodes)"
++            "$sim_python" -u script/screen_episodes.py --task_name "$task" --task_config demo_clean_dynamic \
++                --seed 0 --test_num 10 --manifest_path "$manifest" >"$suite/logs/$task-screen.log" 2>&1 || {
++                tail -n 15 "$suite/logs/$task-screen.log" >&2
++                exit 1
++            }
++        fi
++    done
++fi
++
++port=$("$rdt_python" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
++server_log=$(mktemp "$suite/logs/server-XXXXXX.log")
++"$rdt_python" -m policy.RDT.local_server --checkpoint "$checkpoint" --port "$port" >"$server_log" 2>&1 9>&- &
++server_pid=$!
++gpu_monitor=
++cleanup() {
++    if [[ -n "$gpu_monitor" ]]; then
++        kill "$gpu_monitor" 2>/dev/null || true
++        wait "$gpu_monitor" 2>/dev/null || true
++    fi
++    kill "$server_pid" 2>/dev/null || true
++    wait "$server_pid" 2>/dev/null || true
++}
++trap cleanup EXIT
++trap 'exit 130' INT
++trap 'exit 143' TERM
++echo "RDT server log: $server_log"
++for ((i=0; i<300; ++i)); do
++    kill -0 "$server_pid" 2>/dev/null || { cat "$server_log" >&2; exit 1; }
++    if grep -Fq "server listening on 127.0.0.1:$port" "$server_log"; then
++        break
++    fi
++    sleep 1
++done
++(( i < 300 )) || { tail "$server_log" >&2; exit 1; }
++
++if [[ ${1:-} == --smoke ]]; then
++    "$sim_python" - "$port" <<'PY'
++import sys
++import numpy as np
++from deployment.model_server.tools.websocket_policy_client import WebsocketClientPolicy
++
++client = WebsocketClientPolicy("127.0.0.1", int(sys.argv[1]))
++for step, window in [(0, 1), (64, 2)]:
++    camera = np.random.default_rng(0).integers(0, 256, (window, 3, 240, 320, 3), dtype=np.uint8)
++    response = client.predict_action(dict(
++        history=camera, state=np.zeros(14, dtype=np.float32),
++        instruction="Lift the bottle upright.", seed=100000, step=step,
++    ))
++    if not response.get("ok"):
++        raise RuntimeError(response)
++    data = response["data"]
++    actions = data["actions"]
++    assert actions.shape == (64, 14) and np.isfinite(actions).all()
++    assert np.ptp(actions, axis=0).max() > 0
++    print(window, actions.shape, {k: v for k, v in data.items() if k != "actions"})
++client.close()
++PY
++    exit
++fi
++
++failed=0
++for task in "${tasks[@]}"; do
++    manifest="$suite/manifests/$task.pkl"
++    if [[ -f "$suite/results/$task/_episodes_detail.json" ]]; then
++        echo "Using completed evaluation for $task"
++        continue
++    fi
++    inference_log="$suite/logs/$task-inference.jsonl"
++    eval_log="$suite/logs/$task-eval.log"
++    : >"$inference_log"
++    nvidia-smi -i "$gpu_id" --query-gpu=memory.used --format=csv,noheader,nounits -lms 500 >"$suite/logs/$task-vram.txt" 9>&- &
++    gpu_monitor=$!
++    echo "Evaluating $task (10 episodes)"
++    if "$sim_python" script/eval_policy.py --config policy/RDT/deploy_policy.yml --overrides \
++        --task_name "$task" --task_config demo_clean_dynamic --policy_name policy.RDT.local_client \
++        --ckpt_setting rdt_1b_level1_10 --test_num 10 --seed 0 --rdt_step 64 --port "$port" \
++        --episode_manifest "$manifest" --inference_log "$inference_log" 9>&- >"$eval_log" 2>&1; then
++        result_file=$(sed -n 's/^Data has been saved to \(.*\)$/\1/p' "$eval_log" | tail -n 1)
++        if [[ -n "$result_file" && -f "$result_file" ]]; then
++            ln -sfn "$PWD/${result_file%/*}" "$suite/results/$task"
++            grep -a 'Success rate:' "$eval_log" | tail -n 1
++        else
++            echo "Missing evaluation output path for $task" >&2
++            failed=1
++        fi
++    else
++        tail -c 2600 "$eval_log" >&2
++        failed=1
++    fi
++    kill "$gpu_monitor" 2>/dev/null || true
++    wait "$gpu_monitor" 2>/dev/null || true
++    gpu_monitor=
++done
++"$sim_python" script/summarize_rdt_reproduction.py "$suite" --episodes 10
++exit "$failed"
+diff --git a/script/eval_policy.py b/script/eval_policy.py
+index 4864dcc..fad1c71 100644
+--- a/script/eval_policy.py
++++ b/script/eval_policy.py
+@@ -182,7 +182,12 @@ def main(usr_args):
+ 
+     st_seed = 100000 * (1 + seed)
+     suc_nums = []
+-    test_num = 100
++    test_num = int(usr_args.get("test_num", 100))
++    if test_num < 1:
++        raise ValueError("test_num must be positive")
++    instruction_pool_size = int(usr_args.get("instruction_pool_size", 100))
++    if instruction_pool_size < 1:
++        raise ValueError("instruction_pool_size must be positive")
+     topk = 1
+ 
+     # Optional fixed-episode mode: load a pre-screened episode manifest and
+@@ -209,6 +214,7 @@ def main(usr_args):
+         test_num=test_num,
+         video_size=video_size,
+         instruction_type=instruction_type,
++        instruction_pool_size=instruction_pool_size,
+         manifest=manifest
+     )
+     suc_nums.append(suc_num)
+@@ -259,7 +265,8 @@ def eval_policy(task_name,
+                 test_num=100,
+                 video_size=None,
+                 instruction_type=None,
+-                manifest=None):
++                manifest=None,
++                instruction_pool_size=100):
+     print(f"\033[34mTask Name: {args['task_name']}\033[0m")
+     print(f"\033[34mPolicy Name: {args['policy_name']}\033[0m")
+ 
+@@ -303,9 +310,10 @@ def eval_policy(task_name,
+             TASK_ENV._saved_dynamic_motion_info = saved_dynamic_motion_info
+         
+         episode_info_list = [episode_info["info"]]
+-        results = generate_episode_descriptions(args["task_name"], episode_info_list, test_num)
++        results = generate_episode_descriptions(args["task_name"], episode_info_list, instruction_pool_size)
+         instruction = np.random.choice(results[0][instruction_type])
+         TASK_ENV.set_instruction(instruction=instruction)  # set language instruction
++        print(f"Episode seed {now_seed} | {instruction_type} instruction: {instruction}")
+ 
+         # Initialize dynamic object motion for policy evaluation
+         if args.get("use_dynamic", False):
+@@ -377,6 +385,9 @@ def eval_policy(task_name,
+         succ = False
+         fail_reason = None
+         reset_func(model)
++        set_episode_seed = getattr(model, "set_episode_seed", None)
++        if callable(set_episode_seed):
++            set_episode_seed(now_seed)
+         while TASK_ENV.take_action_cnt < TASK_ENV.step_lim:
+             observation = TASK_ENV.get_obs()
+             eval_func(TASK_ENV, model, observation)
+diff --git a/script/summarize_puma_reproduction.py b/script/summarize_puma_reproduction.py
+new file mode 100644
+index 0000000..554ed9f
+--- /dev/null
++++ b/script/summarize_puma_reproduction.py
+@@ -0,0 +1,295 @@
++"""Summarize a five-task PUMA run using the evaluator's JSON artifacts."""
++
++import argparse
++import csv
++import json
++import math
++import os
++from pathlib import Path
++from statistics import mean
++
++
++# PUMA in Table 16 of arXiv:2603.15620v3, p. 39. These five tasks appear in Fig. 4.
++PAPER_RESULTS = {
++    "adjust_bottle": (65.00, 74.04),
++    "handover_mic": (35.00, 54.40),
++    "hanging_mug": (9.00, 41.74),
++    "move_can_pot": (22.00, 47.80),
++    "place_container_plate": (26.00, 34.45),
++}
++RELEASE_LOG = (
++    "https://huggingface.co/H-EmbodVis/PUMA/blob/"
++    "176f2029e4f66aff4ae39bb6b020408cbc695e2b/log/log.csv"
++)
++
++
++def read_json(path):
++    with path.open(encoding="utf-8") as source:
++        return json.load(source)
++
++
++def relative_link(label, path, report):
++    if path.is_file():
++        relative = os.path.relpath(path, start=report.parent)
++        return f"[{label}](<{relative}>)"
++    return None
++
++
++def peak_memory_mib(log):
++    if not log.is_file():
++        return None
++    samples = log.read_text(encoding="utf-8").splitlines()
++    return max((int(sample) for sample in samples if sample.strip().isdigit()), default=None)
++
++
++def read_release_results(log):
++    if not log.is_file():
++        return {}
++    with log.open(encoding="utf-8-sig", newline="") as source:
++        return {
++            row["task_name"]: (float(row["success_rate"]), float(row["manipulation_mean"]))
++            for row in csv.DictReader(source)
++            if row["task_name"] in PAPER_RESULTS
++        }
++
++
++def format_scores(scores):
++    return f"{scores[0]:.1f}% | {scores[1]:.2f}" if scores else "— | —"
++
++
++def common_seed_rows(suite, report, results):
++    rows = []
++    local_episodes = []
++    release_episodes = []
++    for result in results:
++        task = result["task"]
++        reference_path = suite / "reference" / f"{task}_released_episodes.json"
++        if not reference_path.is_file():
++            continue
++        released_episodes = read_json(reference_path)
++        released_by_seed = {episode["seed"]: episode for episode in released_episodes}
++        local = [episode for episode in result["details"] if episode["seed"] in released_by_seed]
++        if not local:
++            continue
++        published = [released_by_seed[episode["seed"]] for episode in local]
++        local_episodes.extend(local)
++        release_episodes.extend(published)
++        local_success = sum(episode["success"] for episode in local)
++        release_success = sum(episode["success"] for episode in published)
++        local_score = mean(episode["manipulation_score"] for episode in local)
++        release_score = mean(episode["manipulation_score"] for episode in published)
++        link = relative_link("发布逐回合", reference_path, report)
++        rows.append(
++            f"| `{task}` | {len(local)}/{result['episodes']} | "
++            f"{local_success}/{len(local)} | {local_score:.2f} | "
++            f"{release_success}/{len(local)} | {release_score:.2f} | {link} |"
++        )
++    if len(rows) == len(PAPER_RESULTS):
++        total = sum(result["episodes"] for result in results)
++        matched = len(local_episodes)
++        local_success = sum(episode["success"] for episode in local_episodes)
++        release_success = sum(episode["success"] for episode in release_episodes)
++        local_score = mean(episode["manipulation_score"] for episode in local_episodes)
++        release_score = mean(episode["manipulation_score"] for episode in release_episodes)
++        rows.append(
++            f"| 合计 | {matched}/{total} | {local_success}/{matched} | {local_score:.2f} | "
++            f"{release_success}/{matched} | {release_score:.2f} | — |"
++        )
++    return rows
++
++
++def summarize_task(suite, task, expected):
++    manifest_path = suite / "manifests" / f"{task}.json"
++    result_dir = suite / "results" / task
++    metrics_path = result_dir / "_metrics.json"
++    details_path = result_dir / "_episodes_detail.json"
++    if not metrics_path.is_file() or not details_path.is_file():
++        return None
++
++    episodes = read_json(details_path)
++    metrics = read_json(metrics_path)
++    if not episodes:
++        raise ValueError(f"{task} has no evaluated episodes")
++    if expected is not None and len(episodes) != expected:
++        raise ValueError(f"{task} has {len(episodes)} episodes, expected {expected}")
++
++    episode_ids = [episode["episode_id"] for episode in episodes]
++    if episode_ids != list(range(1, len(episodes) + 1)):
++        raise ValueError(f"{task} has nonconsecutive episode IDs")
++    seeds = [episode["seed"] for episode in episodes]
++    if len(set(seeds)) != len(seeds):
++        raise ValueError(f"{task} has duplicated seeds")
++    if not all(type(episode["success"]) is bool for episode in episodes):
++        raise ValueError(f"{task} has an invalid success flag")
++    if manifest_path.is_file():
++        manifest = read_json(manifest_path)
++        accepted = manifest["accepted_seeds"]
++        if manifest["metadata"]["task_name"] != task or seeds != accepted[:len(episodes)]:
++            raise ValueError(f"{task} result seeds do not match its manifest")
++
++    successes = sum(episode["success"] for episode in episodes)
++    success_rate = 100 * successes / len(episodes)
++    manipulation_score = mean(episode["manipulation_score"] for episode in episodes)
++    route_completion = mean(episode["route_completion"] for episode in episodes)
++    if metrics["total_episodes"] != len(episodes) or metrics["success_count"] != successes:
++        raise ValueError(f"{task} has inconsistent episode or success counts")
++    for key, value in (
++        ("success_rate", success_rate),
++        ("manipulation_score_mean", manipulation_score),
++        ("route_completion_mean", route_completion),
++    ):
++        if not math.isclose(metrics[key], value, abs_tol=1e-8):
++            raise ValueError(f"{task} has an inconsistent {key}")
++    videos = [result_dir / f"episode{index}.mp4" for index in range(len(episodes))]
++    missing_videos = [path.name for path in videos if not path.is_file() or path.stat().st_size == 0]
++    if missing_videos:
++        raise ValueError(f"{task} has missing videos {', '.join(missing_videos)}")
++    example_index = next((index for index, episode in enumerate(episodes) if episode["success"]), 0)
++    return {
++        "task": task,
++        "episodes": len(episodes),
++        "details": episodes,
++        "successes": successes,
++        "success_rate": success_rate,
++        "manipulation_score": manipulation_score,
++        "metrics_path": metrics_path,
++        "details_path": details_path,
++        "example_video": videos[example_index],
++        "example_success": episodes[example_index]["success"],
++    }
++
++
++def build_report(suite, report, expected):
++    release_log = suite / "reference" / "released_checkpoint_log.csv"
++    release = read_release_results(release_log)
++    lines = [
++        "# DOMINO 五项任务的 PUMA 复现结果",
++        "",
++        "任务来自论文图 4 的动力学等级对比。此处使用 `demo_clean_dynamic`，"
++        "对应 Aloha-AgileX、干净场景、Level 1 和 0.1 m/s 的速度上限。"
++        "本机使用固定场景清单，每回合抽取一条 `unseen` 指令，候选数与原评测一致（100 条）。"
++        " [arXiv 论文 v3](https://arxiv.org/pdf/2603.15620v3#page=39)",
++        "",
++        "论文列来自表 16。发布列来自作者对公开权重的评测日志。该权重由作者使用相同架构重新训练，"
++        "用于本机评测。两组公开数据均为每项 100 回合。"
++        f" [权重说明](https://github.com/H-EmbodVis/DOMINO/issues/9) · [发布日志]({RELEASE_LOG})",
++        "",
++        "| 任务 | 本机成功回合 | 本机 SR | 本机 MS | 论文 SR | 论文 MS | 发布 SR | 发布 MS | 文件 |",
++        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
++    ]
++    results = []
++    errors = []
++    for task, (paper_sr, paper_ms) in PAPER_RESULTS.items():
++        reference = f"{paper_sr:.0f}% | {paper_ms:.2f} | {format_scores(release.get(task))}"
++        try:
++            result = summarize_task(suite, task, expected)
++        except (OSError, KeyError, TypeError, ValueError) as exc:
++            errors.append(f"`{task}` 的数据校验失败，原因是 {exc}")
++            lines.append(f"| `{task}` | 校验失败 | — | — | {reference} | — |")
++            continue
++        manifest = relative_link("场景清单", suite / "manifests" / f"{task}.json", report)
++        if result is None:
++            lines.append(
++                f"| `{task}` | 待完成 | — | — | {reference} | {manifest or '—'} |"
++            )
++            continue
++        results.append(result)
++        links = [
++            relative_link("逐回合", result["details_path"], report),
++            relative_link("汇总", result["metrics_path"], report),
++            relative_link(
++                "成功视频" if result["example_success"] else "回合视频",
++                result["example_video"],
++                report,
++            ),
++            manifest,
++            relative_link("日志", suite / "logs" / f"{task}-eval.log", report),
++        ]
++        lines.append(
++            f"| `{task}` | {result['successes']}/{result['episodes']} | "
++            f"{result['success_rate']:.1f}% | {result['manipulation_score']:.2f} | "
++            f"{reference} | {' · '.join(link for link in links if link)} |"
++        )
++    if len(results) == len(PAPER_RESULTS):
++        success_rate = mean(result["success_rate"] for result in results)
++        score = mean(result["manipulation_score"] for result in results)
++        paper_sr = mean(sr for sr, _ in PAPER_RESULTS.values())
++        paper_ms = mean(ms for _, ms in PAPER_RESULTS.values())
++        release_mean = None
++        if len(release) == len(PAPER_RESULTS):
++            release_mean = (mean(sr for sr, _ in release.values()), mean(ms for _, ms in release.values()))
++        successes = sum(result["successes"] for result in results)
++        episodes = sum(result["episodes"] for result in results)
++        lines.append(
++            f"| 五项等权平均 | {successes}/{episodes} | {success_rate:.1f}% | {score:.2f} | "
++            f"{paper_sr:.1f}% | {paper_ms:.2f} | {format_scores(release_mean)} | — |"
++        )
++    lines.extend([
++        "",
++        f"已校验 {len(results)}/{len(PAPER_RESULTS)} 项。"
++        "SR 为成功率，MS 为 0–100 的操作得分。每项测试回合较少时，单个回合会明显影响成功率。",
++    ])
++    peak_mib = max(
++        (
++            peak_memory_mib(suite / "logs" / f"{result['task']}-vram.txt") or 0
++            for result in results
++        ),
++        default=0,
++    )
++    if peak_mib:
++        lines.append(f"整卡显存峰值为 {peak_mib / 1024:.2f} GiB，按 500 ms 间隔采样。")
++    matched = common_seed_rows(suite, report, results)
++    if matched:
++        lines.extend([
++            "",
++            "## 本机与发布日志的同种子回合",
++            "",
++            "按任务与种子编号匹配。公开日志记录了种子与得分，本机另存有场景运动参数。",
++            "",
++            "| 任务 | 重合回合 | 本机成功 | 本机 MS | 发布成功 | 发布 MS | 文件 |",
++            "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
++            *matched,
++        ])
++    lines.extend([
++        "",
++        "## 论文评测模型",
++        "",
++        "表 3 的 VLA 模型在 35 项动态任务上联合微调。表 1 和附录另包含逐任务训练的 ACT，"
++        "以及 ACT、OpenVLA-OFT 和 π₀.₅ 的静态与动态设置。"
++        " [论文第 9、11 页](https://arxiv.org/pdf/2603.15620v3#page=9)",
++        "",
++        "| 模型 | 骨干 |",
++        "| --- | --- |",
++        "| OpenVLA | Prismatic |",
++        "| RDT-1B | DiT |",
++        "| π₀、π₀.₅ | PaliGemma |",
++        "| InternVLA-M1、VLA-Adapter | Qwen2.5-VL |",
++        "| Isaac-GR00T | Qwen3-VL（作者重实现） |",
++        "| π₀-FAST | PaliGemma、Qwen3-VL（作者重实现） |",
++        "| OpenVLA-OFT | Prismatic、Qwen3-VL（作者重实现） |",
++        "| PUMA | Qwen3-VL-4B |",
++    ])
++    if errors:
++        lines.extend(["", *(f"- {error}" for error in errors)])
++    return "\n".join(lines) + "\n", errors
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("suite", type=Path, help="directory with manifests/ and results/")
++    parser.add_argument("--episodes", type=int, help="expected evaluated episodes per task")
++    args = parser.parse_args()
++    suite = args.suite.resolve()
++    if not suite.is_dir():
++        parser.error(f"suite does not exist: {suite}")
++    if args.episodes is not None and args.episodes < 1:
++        parser.error("--episodes must be positive")
++    report = suite / "summary.md"
++    rendered, errors = build_report(suite, report, args.episodes)
++    report.write_text(rendered, encoding="utf-8")
++    print(report)
++    return 1 if errors else 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/script/summarize_rdt_reproduction.py b/script/summarize_rdt_reproduction.py
+new file mode 100644
+index 0000000..52bc358
+--- /dev/null
++++ b/script/summarize_rdt_reproduction.py
+@@ -0,0 +1,276 @@
++"""Verify and summarize five DOMINO tasks evaluated with RDT-1B."""
++
++import argparse
++from collections import Counter
++import json
++import math
++from pathlib import Path
++import statistics
++import subprocess
++import tempfile
++
++from summarize_puma_reproduction import peak_memory_mib, read_json, relative_link
++
++
++# RDT-1, arXiv:2603.15620v3, Table 16, p. 37 (SR %, MS).
++PAPER_SCORES = {
++    "adjust_bottle": (18, 23.32),
++    "handover_mic": (8, 15.16),
++    "hanging_mug": (7, 18.32),
++    "move_can_pot": (7, 40.88),
++    "place_container_plate": (1, 12.90),
++}
++FAILURE_LABELS = {
++    "out_of_bounds": "目标出界",
++    "object_not_lifted": "目标未达到抬升阈值",
++    "eval_fail": "环境报告失败",
++}
++
++
++def failure_label(episode):
++    reason = episode["fail_reason"]
++    if reason:
++        return FAILURE_LABELS.get(reason, f"`{reason}`")
++    if episode["steps_taken"] >= episode["max_steps"]:
++        return "达到步数上限"
++    return "日志未记录原因"
++
++
++def decode_video(path):
++    result = subprocess.run(
++        [
++            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "1",
++            "-i", str(path), "-map", "0:v:0", "-an", "-nostats",
++            "-progress", "pipe:1", "-f", "null", "-",
++        ],
++        capture_output=True, text=True, timeout=120,
++    )
++    frame_counts = [
++        int(line.removeprefix("frame=").strip())
++        for line in result.stdout.splitlines()
++        if line.startswith("frame=")
++    ]
++    if result.returncode or not any(frame_counts):
++        message = result.stderr.strip() or "没有可解码帧"
++        raise ValueError(f"{path.name} 解码失败，{message}")
++    return frame_counts[-1]
++
++
++def read_measurements(path):
++    if not path.is_file():
++        return [], [], [], []
++    timings, memory, round_trip, language = [], [], [], []
++    for line in path.read_text(encoding="utf-8").splitlines():
++        if not line.strip():
++            continue
++        sample = json.loads(line)
++        duration = float(sample["ms"])
++        if not math.isfinite(duration) or duration < 0:
++            raise ValueError("推理日志含无效延迟")
++        timings.append(duration)
++        if "round_trip_ms" in sample:
++            round_trip.append(float(sample["round_trip_ms"]))
++        if sample.get("language_ms", 0) > 0:
++            language.append(float(sample["language_ms"]))
++        if sample.get("peak_allocated_mib") is not None:
++            allocated = float(sample["peak_allocated_mib"])
++            if not math.isfinite(allocated) or allocated < 0:
++                raise ValueError("推理日志含无效显存")
++            memory.append(allocated)
++    return timings, memory, round_trip, language
++
++
++def summarize_task(suite, task, expected, report):
++    result_dir = suite / "results" / task
++    details = result_dir / "_episodes_detail.json"
++    metrics = result_dir / "_metrics.json"
++    if not details.is_file() or not metrics.is_file():
++        return None
++
++    manifest = suite / "manifests" / f"{task}.json"
++    manifest_data = read_json(manifest)
++    meta = manifest_data["metadata"]
++    episodes = read_json(details)
++    seeds = [episode["seed"] for episode in episodes]
++    if len(episodes) != expected or len(set(seeds)) != expected:
++        raise ValueError(f"预期 {expected} 个不同种子的回合")
++    if (
++        meta["task_name"] != task
++        or meta["task_config"] != "demo_clean_dynamic"
++        or meta["dynamic_level"] != 1
++        or not math.isclose(meta["dynamic_coefficient"], 0.1)
++        or seeds != manifest_data["accepted_seeds"][:expected]
++    ):
++        raise ValueError("结果与 Level 1 场景清单不符")
++    if [episode["episode_id"] for episode in episodes] != list(range(1, expected + 1)):
++        raise ValueError("回合编号不连续")
++    if any(type(episode["success"]) is not bool for episode in episodes):
++        raise ValueError("回合成功字段格式错误")
++
++    success = sum(episode["success"] for episode in episodes)
++    failures = Counter(failure_label(episode) for episode in episodes if not episode["success"])
++    score = statistics.mean(episode["manipulation_score"] for episode in episodes)
++    completion = statistics.mean(episode["route_completion"] for episode in episodes)
++    computed = {
++        "total_episodes": expected,
++        "success_count": success,
++        "success_rate": 100 * success / expected,
++        "manipulation_score_mean": score,
++        "route_completion_mean": completion,
++    }
++    metrics_data = read_json(metrics)
++    for key, value in computed.items():
++        if not math.isclose(metrics_data[key], value, abs_tol=1e-8):
++            raise ValueError(f"逐回合结果与汇总的 {key} 不符")
++
++    videos = [result_dir / f"episode{index}.mp4" for index in range(expected)]
++    for video, episode in zip(videos, episodes):
++        frames = decode_video(video)
++        steps = episode["steps_taken"]
++        if frames not in (steps, steps + 1):
++            raise ValueError(f"{video.name} 录制了 {frames} 帧，对应 {steps} 个控制步")
++    example = next((index for index, episode in enumerate(episodes) if episode["success"]), 0)
++    inference_log = suite / "logs" / f"{task}-inference.jsonl"
++    timings, allocated, round_trip, language = read_measurements(inference_log)
++    links = [
++        relative_link("逐回合", details, report),
++        relative_link("汇总", metrics, report),
++        relative_link("视频", videos[example], report),
++        relative_link("场景清单", manifest, report),
++        relative_link("评测日志", suite / "logs" / f"{task}-eval.log", report),
++        relative_link("推理日志", inference_log, report),
++    ]
++    return {
++        "task": task,
++        "successes": success,
++        "sr": computed["success_rate"],
++        "ms": score,
++        "failures": failures,
++        "timings": timings,
++        "allocated": allocated,
++        "round_trip": round_trip,
++        "language": language,
++        "gpu_mib": peak_memory_mib(suite / "logs" / f"{task}-vram.txt"),
++        "links": " · ".join(link for link in links if link),
++    }
++
++
++def runtime_row(task, timings, allocated, gpu_mib):
++    latency = "— | —"
++    if timings:
++        ranked = sorted(timings)
++        p95 = ranked[math.ceil(len(ranked) * 0.95) - 1]
++        latency = f"{statistics.median(ranked):.1f} | {p95:.1f}"
++    peak_allocated = f"{max(allocated) / 1024:.2f}" if allocated else "—"
++    peak_gpu = f"{gpu_mib / 1024:.2f}" if gpu_mib else "—"
++    return f"| {task} | {len(timings)} | {latency} | {peak_allocated} | {peak_gpu} |"
++
++
++def build_report(suite, expected, checkpoint_label, source_url):
++    report = suite / "summary.md"
++    lines = [
++        "# DOMINO 五任务 RDT-1B 评测",
++        "",
++        f"权重为 {checkpoint_label}。" + (f" [权重来源]({source_url})" if source_url else ""),
++        "",
++        f"本机用 `demo_clean_dynamic` 在 Aloha-AgileX 上评测 Level 1，动态系数 0.1，每项 {expected} 个固定回合。"
++        "论文表 16 每项 100 个回合，使用作者在 DOMINO 上微调的 RDT-1。"
++        " [论文 v3 表 16](https://arxiv.org/pdf/2603.15620v3#page=37)",
++        "",
++        "| 任务 | 本机成功回合 | 本机 SR | 本机 MS | 论文 SR | 论文 MS | 失败记录 | 文件 |",
++        "| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
++    ]
++    completed, errors = [], []
++    for task, (paper_sr, paper_ms) in PAPER_SCORES.items():
++        try:
++            result = summarize_task(suite, task, expected, report)
++        except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
++            errors.append(f"`{task}` 校验失败，{exc}")
++            lines.append(f"| `{task}` | 校验失败 | — | — | {paper_sr}% | {paper_ms:.2f} | — | — |")
++            continue
++        if result is None:
++            lines.append(f"| `{task}` | 待完成 | — | — | {paper_sr}% | {paper_ms:.2f} | — | — |")
++            continue
++        completed.append(result)
++        failures = "，".join(f"{reason} {count}" for reason, count in result["failures"].most_common())
++        lines.append(
++            f"| `{task}` | {result['successes']}/{expected} | {result['sr']:.1f}% | {result['ms']:.2f} | "
++            f"{paper_sr}% | {paper_ms:.2f} | {failures or '—'} | {result['links']} |"
++        )
++    if len(completed) == len(PAPER_SCORES):
++        successes = sum(result["successes"] for result in completed)
++        sr = statistics.mean(result["sr"] for result in completed)
++        ms = statistics.mean(result["ms"] for result in completed)
++        paper_sr = statistics.mean(sr for sr, _ in PAPER_SCORES.values())
++        paper_ms = statistics.mean(ms for _, ms in PAPER_SCORES.values())
++        lines.append(
++            f"| 五项平均 | {successes}/{expected * len(completed)} | {sr:.1f}% | {ms:.2f} | "
++            f"{paper_sr:.1f}% | {paper_ms:.2f} | — | — |"
++        )
++    lines.extend([
++        "",
++        f"已校验 {len(completed)}/{len(PAPER_SCORES)} 项和 {len(completed) * expected} 条完整视频。SR 为成功率，MS 为操作得分。"
++        "失败分类取自逐回合状态，达到步数上限根据实际步数判定。",
++    ])
++    if completed:
++        lines.extend([
++            "",
++            "## 推理耗时与显存",
++            "",
++            "动作块耗时涵盖 SigLIP 图像处理与编码、RDT 的 5 次去噪及动作回传到 CPU，包含首次请求。"
++            "客户端往返另含本机通信与未缓存指令的 T5 编码。整卡显存由 nvidia-smi 每 500 ms 采样，"
++            "前几项与专家场景筛选部分重叠，因此整卡采样峰值包含筛选进程。",
++            "",
++            "| 任务 | 请求数 | 延迟中位数（ms） | P95（ms） | PyTorch 分配峰值（GiB） | 整卡采样峰值（GiB） |",
++            "| --- | ---: | ---: | ---: | ---: | ---: |",
++        ])
++        for result in completed:
++            lines.append(runtime_row(
++                f"`{result['task']}`", result["timings"], result["allocated"], result["gpu_mib"]
++            ))
++        all_timings = [ms for result in completed for ms in result["timings"]]
++        all_allocated = [mib for result in completed for mib in result["allocated"]]
++        max_mib = max((result["gpu_mib"] or 0 for result in completed), default=0)
++        lines.append(runtime_row("整体", all_timings, all_allocated, max_mib))
++        all_round_trip = [ms for result in completed for ms in result["round_trip"]]
++        all_language = [ms for result in completed for ms in result["language"]]
++        if all_round_trip:
++            lines.append(f"\n客户端往返中位数为 {statistics.median(all_round_trip):.1f} ms（{len(all_round_trip)} 次）。")
++        if all_language:
++            lines.append(f"\nCPU T5 未缓存指令编码中位数为 {statistics.median(all_language):.1f} ms（{len(all_language)} 条）。")
++    notes = suite / "analysis.md"
++    if notes.is_file():
++        lines.extend(["", "[失败案例与实验差异](<analysis.md>)"])
++    if errors:
++        lines.extend(["", *(f"- {error}" for error in errors)])
++    return "\n".join(lines) + "\n", errors
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("suite", type=Path)
++    parser.add_argument("--episodes", type=int, default=10)
++    parser.add_argument("--checkpoint-label")
++    parser.add_argument("--source-url")
++    args = parser.parse_args()
++    suite = args.suite.resolve()
++    if not suite.is_dir() or args.episodes < 1:
++        parser.error("需要现有评测目录及正整数回合数")
++    metadata = suite / "checkpoint.json"
++    provenance = read_json(metadata) if metadata.is_file() else {}
++    rendered, errors = build_report(
++        suite,
++        args.episodes,
++        args.checkpoint_label or provenance.get("label") or "RDT-1B（运行记录未提供权重来源）",
++        args.source_url or provenance.get("source_url"),
++    )
++    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=suite, delete=False) as output:
++        output.write(rendered)
++    report = suite / "summary.md"
++    Path(output.name).replace(report)
++    print(report)
++    return 1 if errors else 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

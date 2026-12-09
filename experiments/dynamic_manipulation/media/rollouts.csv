@@ -1,0 +1,5 @@
+file,suite,task,seed,model,episode_id,source_file,success,failure_code,frames,sha256
+media/puma-adjust-bottle-seed-100000.mp4,puma_v3_fig4_level1_5,adjust_bottle,100000,puma,1,episode0.mp4,1,,139,1e13fd3e0f97a5c5fe876d880cb8c233c17291510091e5e06aa178b09cc488c7
+media/puma-place-container-plate-seed-100000.mp4,puma_v3_fig4_level1_5,place_container_plate,100000,puma,1,episode0.mp4,1,,139,3063748da7f3df10f50c46ad91c117c61b05ac675b9abbe76fd2d66b6994026d
+media/rdt-1b-adjust-bottle-seed-100000.mp4,rdt_1b_level1_10,adjust_bottle,100000,rdt_1b,1,episode0.mp4,0,out_of_bounds,128,e8ef08901092c8e02fda800d9ad77f0e4a3406a58ac9b8c7b0792baf3f9383b6
+media/rdt-1b-place-container-plate-seed-100000.mp4,rdt_1b_level1_10,place_container_plate,100000,rdt_1b,1,episode0.mp4,0,out_of_bounds,256,471ea33ce813f38cb4a44af7b57f1659eb3cbdd6efe5490d20abcfeb9c8cfd9f

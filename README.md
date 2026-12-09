@@ -4,7 +4,7 @@ Robot manipulation scenes and simulation demonstrations.
 
 ## 机器人操作任务图谱
 
-围绕物体、夹具和任务目标搭建场景，按主要操作能力组织 6 类任务。每类并排展示 8 条仿真轨迹，所有片段按原片的 **2 倍速**播放。点击动图可打开高清 MP4。[基准对比、48 项任务与来源](experiments/grasping/BENCHMARKS.md)
+围绕物体、夹具和任务目标搭建场景，按主要操作能力组织 7 类任务。前六类各展示 8 条仿真轨迹，第七类汇集 DOMINO 的动态物体闭环评测。预览均为原片的 **2 倍速**。点击动图可打开 MP4。[基准对比、任务与来源](experiments/grasping/BENCHMARKS.md)
 
 ### 目标辨识与抓取
 
@@ -41,6 +41,12 @@ Robot manipulation scenes and simulation demonstrations.
 在共享工作区放置多个物体和操作目标。机械臂按顺序完成上架或整理。双臂场景还涉及交接、分工、同步搬运以及避开对方的操作空间。
 
 [![多步任务和双臂协作的八项任务](preview/benchmark/sequences-and-coordination.gif)](preview/benchmark/sequences-and-coordination.mp4)
+
+### 动态物体操作
+
+机器人需要在物体持续运动时拦截、交接或跟踪目标。在 DOMINO 中复现了扶瓶、递麦克风、挂杯、移罐和跟踪移动盘放置五项任务，收录 PUMA 和 RDT-1B 的实测数据。下图上排为抓取移动瓶子，下排为在移动盘上放置容器。左列为 PUMA，右列为 RDT-1B 零样本评测。[动态物体操作专题](experiments/dynamic_manipulation/README.md)
+
+[![动态抓瓶和移动盘放置的四段 DOMINO 闭环轨迹](experiments/dynamic_manipulation/media/dynamic-objects.gif)](experiments/dynamic_manipulation/media/dynamic-objects.mp4)
 
 ## 示例任务
 

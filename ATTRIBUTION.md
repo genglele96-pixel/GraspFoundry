@@ -31,3 +31,7 @@ RoboTwin 2.0 片段来自 Tianxing Chen 等人发布的专家数据，使用修�
 - **SO100** 使用 ManiSkill 3.0.1 随附的模型，源自 The Robot Studio 的 SO-ARM100，采用 Apache-2.0。ManiSkill 调整了关节和碰撞模型。 [ManiSkill 固定版本的资产与声明](https://github.com/mani-skill/ManiSkill/tree/a4a4f9272ad64b1564035874b605ceb687b63ed8/mani_skill/assets/robots/so100) · [SO-ARM100 原项目](https://github.com/TheRobotStudio/SO-ARM100)
 - **xArm6** 使用 `haosulab/ManiSkill-XArm6` 的 Apache-2.0 资产，版本为 `v0.1.1`，提交为 `438e7e4ecbdc0b21e2c2e24d7b19a731d98599bf`。 [xArm6 固定版本](https://github.com/haosulab/ManiSkill-XArm6/tree/438e7e4ecbdc0b21e2c2e24d7b19a731d98599bf)
 - **ANYmal C** 使用 `haosulab/ManiSkill-ANYmalC` 的 `v0.1.1`，提交为 `b0a20f72f89298b9176a011f0f1af5c714072d34`。模型改编自 ANYbotics 的机器人描述，版权归 ANYbotics AG（2020），采用 BSD-3-Clause。 [ANYmal C 固定版本](https://github.com/haosulab/ManiSkill-ANYmalC/tree/b0a20f72f89298b9176a011f0f1af5c714072d34) · [BSD-3-Clause 声明](licenses/ANYmalC-BSD-3-Clause.txt)
+
+## DOMINO 动态物体操作
+
+五任务评测使用 H-EmbodVis/DOMINO 提交 `9c94f2d3a700fff3b65f041df4038d497139ed1f` 并应用本合集的部署补丁。DOMINO 上游为 Apache-2.0，补丁涉及的策略代码保留文件原有版权声明。录像由本地策略闭环控制仿真生成，场景使用上游 RoboTwin 2.0 物体和 Aloha-AgileX 资产。录像及拼接预览适用本页的 CC BY-NC 4.0 媒体条款，画面中的上游资产沿用各自许可。模型检查点和完整资产由各上游分发。[DOMINO 源码与许可](https://github.com/H-EmbodVis/DOMINO/tree/9c94f2d3a700fff3b65f041df4038d497139ed1f) · [RoboTwin 2.0 资产来源](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0) · [实验与权重来源](experiments/dynamic_manipulation/ARTIFACTS.md)
