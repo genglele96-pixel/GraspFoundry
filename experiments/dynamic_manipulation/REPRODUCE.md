@@ -103,3 +103,22 @@ PUMA 单任务参数依次为任务名、回合数、种子编号和任务配置
 ## 许可证
 
 DOMINO 根许可证和公开 PUMA 检查点为 Apache 2.0。RDT 上游代码及公开检查点采用 MIT。Google SigLIP 与 T5-XXL 模型卡标注 Apache 2.0。补丁保留原代码中的版权声明。 [DOMINO](https://github.com/H-EmbodVis/DOMINO/blob/main/LICENSE) · [PUMA](https://huggingface.co/H-EmbodVis/PUMA) · [RDT](https://github.com/thu-ml/RoboticsDiffusionTransformer/blob/main/LICENSE) · [SigLIP](https://huggingface.co/google/siglip-so400m-patch14-384) · [T5-XXL](https://huggingface.co/google/t5-v1_1-xxl)
+
+## 生成专家演示与拼接
+
+在应用补丁的 DOMINO 目录运行以下命令。配置继承 `demo_clean_dynamic`，每项只采集一个成功回合。采集器会尝试候选种子，保存通过检查的专家规划，再同步回放物体轨迹和双臂动作，输出每回合 HDF5 与头部相机 MP4。
+
+```bash
+sed 's/^episode_num:.*/episode_num: 1/' task_config/demo_clean_dynamic.yml \
+  > task_config/demo_smoke_dynamic.yml
+"$DOMINO_PYTHON" script/collect_data.py move_can_pot demo_smoke_dynamic
+```
+
+输出位于 `data/move_can_pot/demo_smoke_dynamic/`。任务清单记录了发布片段所用种子。规划器筛选及物理复位可能因运行环境而变化。[16 项任务清单](GALLERY.md)
+
+可直接用已收录的 16 段录像重建拼接。在 GraspFoundry 根目录使用带 Pillow 的 Python，并安装 FFmpeg、libx264 与 Noto Sans CJK 中文字体。
+
+```bash
+python scripts/build_domino_montage.py experiments/dynamic_manipulation/media/gallery.csv \
+  --mp4 /tmp/domino-16.mp4 --gif /tmp/domino-16.gif
+```

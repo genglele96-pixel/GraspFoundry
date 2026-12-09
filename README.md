@@ -4,7 +4,7 @@ Robot manipulation scenes and simulation demonstrations.
 
 ## 机器人操作任务图谱
 
-围绕物体、夹具和任务目标搭建场景，按主要操作能力组织 7 类任务。前六类各展示 8 条仿真轨迹，第七类汇集 DOMINO 的动态物体闭环评测。预览均为原片的 **2 倍速**。点击动图可打开 MP4。[基准对比、任务与来源](experiments/grasping/BENCHMARKS.md)
+围绕物体、夹具和任务目标搭建场景，按主要操作能力组织 7 类任务。前六类各展示 8 条仿真轨迹，第七类展示 16 项 DOMINO 动态操作。预览均为原片的 **2 倍速**。点击动图可打开 MP4。[基准对比、任务与来源](experiments/grasping/BENCHMARKS.md)
 
 ### 目标辨识与抓取
 
@@ -44,9 +44,13 @@ Robot manipulation scenes and simulation demonstrations.
 
 ### 动态物体操作
 
-机器人需要在物体持续运动时拦截、交接或跟踪目标。在 DOMINO 中复现了扶瓶、递麦克风、挂杯、移罐和跟踪移动盘放置五项任务，收录 PUMA 和 RDT-1B 的实测数据。下图上排为抓取移动瓶子，下排为在移动盘上放置容器。左列为 PUMA，右列为 RDT-1B 零样本评测。[动态物体操作专题](experiments/dynamic_manipulation/README.md)
+DOMINO 在 RoboTwin 2.0 的桌面任务中引入运动物体。**动态拦截**要求机械臂在移动目标越界前抓取或接触它，**动态跟踪**要求机械臂在放置、按压或敲击时跟上移动目标。专家数据先在静态场景中确定接触点和到达时间，再反推运动物体的起点，最后同步执行物体轨迹和双臂动作。[DOMINO 论文 v3](https://arxiv.org/abs/2603.15620v3)
 
-[![动态抓瓶和移动盘放置的四段 DOMINO 闭环轨迹](experiments/dynamic_manipulation/media/dynamic-objects.gif)](experiments/dynamic_manipulation/media/dynamic-objects.mp4)
+本机使用 SAPIEN 和 Aloha-AgileX 双臂，采用干净桌面、Level 1 匀速直线运动和 0.1 m/s 的速度上限。PUMA 将头部相机的历史光流与当前头部、双腕 RGB 结合，并在训练时用世界查询学习目标的未来特征。推理时，策略根据观测预测 16 步关节动作，再从新观测更新动作块。[原理、仿真配置与算法实现](experiments/dynamic_manipulation/METHOD.md)
+
+下方 **4×4** 拼接展示 **16 个不同任务**。首行为 PUMA 闭环成功回合，其余为本机运行并通过任务成功检查的 DOMINO 专家规划演示。每格标有任务、动作来源和完成状态。[任务索引、原速视频与评测数据](experiments/dynamic_manipulation/README.md)
+
+[![16 项 DOMINO 动态物体操作的 4×4 仿真拼接](experiments/dynamic_manipulation/media/domino-16.gif)](experiments/dynamic_manipulation/media/domino-16.mp4)
 
 ## 示例任务
 

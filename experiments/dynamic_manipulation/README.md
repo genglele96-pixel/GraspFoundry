@@ -2,9 +2,17 @@
 
 把桌面操作扩展到目标物体或放置位置持续移动的场景。动态拦截考察机械臂能否在目标移出工作区之前接触并抓取它。动态跟踪考察机械臂能否在搬运过程中跟上移动的放置目标。实验使用 DOMINO 的 Aloha-AgileX 双臂、干净场景、Level 1 匀速直线运动，目标速度上限为 0.1 m/s。[DOMINO 论文 v3](https://arxiv.org/abs/2603.15620v3) · [上游实现](https://github.com/H-EmbodVis/DOMINO/tree/9c94f2d3a700fff3b65f041df4038d497139ed1f)
 
-[![PUMA 与 RDT-1B 的动态抓瓶与移动盘放置仿真](media/dynamic-objects.gif)](media/dynamic-objects.mp4)
+[论文原理、仿真配置与算法实现](METHOD.md) · [安装与复现](REPRODUCE.md)
 
-左列展示 PUMA 成功回合，右列展示 RDT-1B 零样本失败回合。上排是抓取移动瓶子，下排是把容器放到移动的盘子上。预览为 2 倍速。四条原速录像从回合开始录到评测终止。两次运行分别筛选了场景，即使种子编号相同，运动参数也可能不同。
+## 16 项仿真拼接
+
+[![16 项 DOMINO 动态操作的 4×4 仿真拼接](media/domino-16.gif)](media/domino-16.mp4)
+
+各片段同时起播，以原速的 2 倍播放。先结束的片段停在末帧，显示该回合的结果。第一行取自本机 PUMA 闭环评测的成功回合。其余三行各展示一个通过 DOMINO 采集成功检查的专家回合，使用 CuRobo 规划和同步动态轨迹。各格对应不同任务。[16 项任务、种子与原速录像](GALLERY.md) · [4×4 MP4](media/domino-16.mp4)
+
+## PUMA 与 RDT-1B 回合样例
+
+以下为两次独立评测的原速片段。即使使用相同种子编号，轨迹参数也可能不同。[原来的四格对照 MP4](media/dynamic-objects.mp4)
 
 | 场景 | PUMA | RDT-1B |
 | --- | --- | --- |

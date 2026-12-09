@@ -1,0 +1,17 @@
+position,task,title,dynamic_type,moving_object,video,model,result,seed,frames,fps,source,nominal_speed_m_s,target_actor,sha256
+1,adjust_bottle,截获并扶正瓶子,动态拦截,瓶子,puma-adjust-bottle-seed-100000.mp4,PUMA,success,100000,139,10/1,puma_v3_fig4_level1_5,,,1e13fd3e0f97a5c5fe876d880cb8c233c17291510091e5e06aa178b09cc488c7
+2,handover_mic,双臂交接麦克风,动态拦截,麦克风,gallery/02-handover-mic.mp4,PUMA,success,100004,156,10/1,puma_v3_fig4_level1_5,,,54ef0f2547a6d1c1e83d6b725cdd72e65c9ebad12706350de151b9e9331738b2
+3,hanging_mug,抓取并挂上杯子,动态拦截,马克杯,gallery/03-hanging-mug.mp4,PUMA,success,100000,303,10/1,puma_v3_fig4_level1_5,,,0d6643eb3846535d559b56dd693920ab4bea481accd9527a6c94e1e7d87aa63e
+4,place_container_plate,放容器到移动盘,动态跟踪,盘子,puma-place-container-plate-seed-100000.mp4,PUMA,success,100000,139,10/1,puma_v3_fig4_level1_5,,,3063748da7f3df10f50c46ad91c117c61b05ac675b9abbe76fd2d66b6994026d
+5,move_can_pot,移罐到锅旁,动态拦截,酱罐,gallery/05-move-can-pot.mp4,专家规划,success,2,151,30/1,demo_smoke_dynamic,0.081363,105_sauce-can,4062cdfa6b61aa2a0f0bbcd994bb8404e4786a9d7e07ec2137f9debbac7d6769
+6,grab_roller,抓取移动滚筒,动态拦截,滚筒,gallery/06-grab-roller.mp4,专家规划,success,0,94,30/1,demo_smoke_dynamic,0.037395,102_roller,376ef272eb650de8b5690ca64fdc68385f17e7b5cb084dddc7ede58d0e96ace0
+7,handover_block,双臂交接方块,动态拦截,方块,gallery/07-handover-block.mp4,专家规划,success,1,279,30/1,demo_smoke_dynamic,0.042347,box,2e1e3f58ec70181c2dc2876048c444209b6f31d0225121a9895c2432846ae6e7
+8,shake_bottle,抓取并摇晃瓶子,动态拦截,瓶子,gallery/08-shake-bottle.mp4,专家规划,success,0,248,30/1,demo_smoke_dynamic,0.037395,001_bottle,19ceca1ceea58fef69c4770ff717d6bc5a3f79d9161dd4736a5c0b591cd6b015
+9,place_can_basket,抓罐并放进篮子,动态拦截,罐子,gallery/09-place-can-basket.mp4,专家规划,success,0,249,30/1,demo_smoke_dynamic,0.034810,071_can,6ff20a59aac83cef85e2910d2c73a49009ef7e1a4ba3db774d8ef9d6558d0f02
+10,rotate_qrcode,抓取并转动二维码,动态拦截,二维码立牌,gallery/10-rotate-qrcode.mp4,专家规划,success,3,156,30/1,demo_smoke_dynamic,0.090547,070_paymentsign,1e0c7a27969bd463c50ff4ef061725895260c50fc15069e335d08e119cbf4d43
+11,beat_block_hammer,用锤敲击移动方块,动态跟踪,方块,gallery/11-beat-block-hammer.mp4,专家规划,success,2,124,30/1,demo_smoke_dynamic,0.033687,box,b0335498bf4486cfad4fdeac5d9d75bd73db85aa8ba72d141470a9351ae1cd51
+12,place_empty_cup,空杯放到移动杯垫,动态跟踪,杯垫,gallery/12-place-empty-cup.mp4,专家规划,success,0,179,30/1,demo_smoke_dynamic,0.037395,019_coaster,bef5de0e4fc211f47294f89583f5505e4b4d9ff751320c0f2cddb0a5d2b18f94
+13,click_bell,按响移动铃铛,动态跟踪,铃铛,gallery/13-click-bell.mp4,专家规划,success,0,76,30/1,demo_smoke_dynamic,0.100000,050_bell,7d8c564f599b302de8f8ec96a0ef12553abf8124c6826c7ecdba83f0dddc42d7
+14,click_alarmclock,按下移动闹钟,动态跟踪,闹钟,gallery/14-click-alarmclock.mp4,专家规划,success,0,79,30/1,demo_smoke_dynamic,0.083218,046_alarm-clock,3131516f670c768a0875dc7f2d5bb2103f9fb6da36c8afb28d4693f8facb3f79
+15,press_stapler,按压移动订书机,动态跟踪,订书机,gallery/15-press-stapler.mp4,专家规划,success,1,71,30/1,demo_smoke_dynamic,0.081854,048_stapler,8cfb3ed86c2ff3ba5346feb1d5644d754464bd0cf831e77674d71b4942646a01
+16,stamp_seal,在移动目标上盖章,动态跟踪,盖章目标,gallery/16-stamp-seal.mp4,专家规划,success,1,198,30/1,demo_smoke_dynamic,0.010000,target,20f08f15c08950527de57026b5d7a07654de780414d1ab97e6a3c302c4f9d610

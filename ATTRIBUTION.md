@@ -34,4 +34,4 @@ RoboTwin 2.0 片段来自 Tianxing Chen 等人发布的专家数据，使用修�
 
 ## DOMINO 动态物体操作
 
-五任务评测使用 H-EmbodVis/DOMINO 提交 `9c94f2d3a700fff3b65f041df4038d497139ed1f` 并应用本合集的部署补丁。DOMINO 上游为 Apache-2.0，补丁涉及的策略代码保留文件原有版权声明。录像由本地策略闭环控制仿真生成，场景使用上游 RoboTwin 2.0 物体和 Aloha-AgileX 资产。录像及拼接预览适用本页的 CC BY-NC 4.0 媒体条款，画面中的上游资产沿用各自许可。模型检查点和完整资产由各上游分发。[DOMINO 源码与许可](https://github.com/H-EmbodVis/DOMINO/tree/9c94f2d3a700fff3b65f041df4038d497139ed1f) · [RoboTwin 2.0 资产来源](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0) · [实验与权重来源](experiments/dynamic_manipulation/ARTIFACTS.md)
+五任务评测使用 H-EmbodVis/DOMINO 提交 `9c94f2d3a700fff3b65f041df4038d497139ed1f` 并应用本合集的部署补丁。DOMINO 上游为 Apache-2.0，补丁涉及的策略代码保留文件原有版权声明。评测录像由本地策略闭环控制仿真生成。16 项拼接还收录本机生成的 DOMINO 专家规划演示。两类录像均使用上游 RoboTwin 2.0 物体和 Aloha-AgileX 资产。录像及拼接预览适用本页的 CC BY-NC 4.0 媒体条款，画面中的上游资产沿用各自许可。模型检查点和完整资产由各上游分发。[DOMINO 源码与许可](https://github.com/H-EmbodVis/DOMINO/tree/9c94f2d3a700fff3b65f041df4038d497139ed1f) · [RoboTwin 2.0 资产来源](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0) · [实验与权重来源](experiments/dynamic_manipulation/ARTIFACTS.md)
