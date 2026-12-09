@@ -17,7 +17,7 @@ git apply "$DOMINO_PATCH"
 
 ## 安装仿真和推理环境
 
-已有可用仿真环境时，可直接将 `DOMINO_PYTHON` 设为它的 Python 可执行文件。实测配置为 Linux、Python 3.10、RTX 5060 Ti 16 GB、CUDA 12.8、PyTorch 2.7.1 cu128、SAPIEN 3.0.0b1、MPlib 0.2.1 和 CuRobo v0.7.8。已验证补丁可在固定提交的干净副本应用，且服务脚本可导入。本次实测使用已有环境，从空环境执行以下安装命令尚未作端到端验证。 [DOMINO 安装说明](https://github.com/H-EmbodVis/DOMINO/tree/9c94f2d#11-installation-steps) · [CuRobo v0.7.8](https://github.com/NVlabs/curobo/tree/d64c4b005459db10c5dd867d8b30a87d5bda9bdb)
+已有可用仿真环境时，可直接将 `DOMINO_PYTHON` 设为它的 Python 可执行文件。实测配置为 Linux、Python 3.10、RTX 5060 Ti 16 GB、CUDA 12.8、PyTorch 2.7.1 cu128、SAPIEN 3.0.0b1、MPlib 0.2.1 和 CuRobo v0.7.8。复核时将发布补丁应用到固定提交的干净副本，复用已安装的环境、资产和权重。RDT-1B 通过 BF16 输入输出检查，PUMA 完成一个固定场景的扶瓶回合。以下从空环境开始的整套安装流程尚未作端到端验证。 [DOMINO 安装说明](https://github.com/H-EmbodVis/DOMINO/tree/9c94f2d#11-installation-steps) · [CuRobo v0.7.8](https://github.com/NVlabs/curobo/tree/d64c4b005459db10c5dd867d8b30a87d5bda9bdb)
 
 安装 NVIDIA 驱动和 CUDA 12.8 工具链，确保 `nvcc` 在 PATH 中。Ubuntu/Debian 可用 `sudo apt install libvulkan1 mesa-vulkan-drivers vulkan-tools ffmpeg unzip build-essential` 安装系统包。以下安装使用已有的 Conda。
 
